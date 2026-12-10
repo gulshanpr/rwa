@@ -5,30 +5,17 @@ import { Table, Td, Th, Tr } from "@/components/ui/table";
 import { tabMetadata } from "@/lib/asset-meta";
 import { formatDate } from "@/lib/format";
 import { getProfile } from "@/lib/profile";
-import { collectSources, type TabId } from "@/lib/sources";
+import { collectSources } from "@/lib/sources";
+import { ASSET_TABS, TAB_TITLES } from "@/lib/tabs";
 import { cn } from "@/lib/ui";
 
-export const generateMetadata = tabMetadata("Sources");
-
-const TAB_TITLES: Record<TabId, string> = {
-  overview: "Overview",
-  underlying: "Underlying Asset",
-  legal: "Legal Claim",
-  counterparties: "Counterparties",
-  control: "Control",
-  transparency: "Transparency",
-  pricing: "Pricing",
-  exit: "Exit",
-  defi: "DeFi exposure",
-  history: "History",
-  sources: "Sources",
-};
+export const generateMetadata = tabMetadata("sources");
 
 export default async function SourcesPage({ params }: PageProps<"/assets/[slug]/sources">) {
   const { slug } = await params;
   const profile = (await getProfile(slug)) ?? notFound();
   const groups = collectSources(profile);
-  const order = (Object.keys(TAB_TITLES) as TabId[]).filter((t) => groups[t]?.length);
+  const order = ASSET_TABS.map((t) => t.id).filter((t) => groups[t]?.length);
   const total = order.reduce((n, t) => n + (groups[t]?.length ?? 0), 0);
 
   return (

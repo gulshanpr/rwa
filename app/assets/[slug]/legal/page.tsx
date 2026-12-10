@@ -3,19 +3,10 @@ import { disclosedFact, FactList } from "@/components/data/fact-list";
 import { CategoryCard } from "@/components/risk/category-card";
 import { Card } from "@/components/ui/card";
 import { tabMetadata } from "@/lib/asset-meta";
+import { LEGAL_QUESTIONS } from "@/lib/labels";
 import { getProfile, nameOf } from "@/lib/profile";
 
-export const generateMetadata = tabMetadata("Legal Claim");
-
-/** What the Legal Claim category will rate once a legal reviewer joins (framework.md §2). */
-const QUESTIONS = [
-  "Structure: regulated fund, bankruptcy-remote SPV, or direct issuer liability",
-  "What the token legally is: a fund share, a debt note, or a contractual claim",
-  "Whether the token is the official record of ownership",
-  "Jurisdiction, and whether a court there would recognize a token holder",
-  "An independent trustee or board that can act for holders",
-  "Regulatory status of the product and the issuer",
-];
+export const generateMetadata = tabMetadata("legal");
 
 export default async function LegalPage({ params }: PageProps<"/assets/[slug]/legal">) {
   const { slug } = await params;
@@ -34,7 +25,7 @@ export default async function LegalPage({ params }: PageProps<"/assets/[slug]/le
               This category will check:
             </p>
             <ul className="mt-2 list-disc space-y-1 pl-5">
-              {QUESTIONS.map((q) => (
+              {LEGAL_QUESTIONS.map((q) => (
                 <li key={q}>{q}</li>
               ))}
             </ul>
