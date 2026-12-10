@@ -8,7 +8,7 @@ import { getProfile } from "@/lib/profile";
 import { repoFileUrl } from "@/lib/site";
 import { RISK_DOT, SEVERITY_DOT } from "@/lib/ui";
 
-export const generateMetadata = tabMetadata("History");
+export const generateMetadata = tabMetadata("history");
 
 export default async function HistoryPage({ params }: PageProps<"/assets/[slug]/history">) {
   const { slug } = await params;

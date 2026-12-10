@@ -149,12 +149,10 @@ const columns = helper.columns([
               </>
             }
           >
-            <span
-              role="img"
-              aria-label={`${CATEGORY_LABELS[category]}: ${ratingWord(c)}. ${c.headline}`}
-              className="inline-flex size-6 items-center justify-center"
-            >
-              <span className={cn("size-2.5 rounded-full", RISK_DOT[c.rating])} />
+            <span className="inline-flex size-6 items-center justify-center">
+              <span aria-hidden className={cn("size-2.5 rounded-full", RISK_DOT[c.rating])} />
+              {/* Text, not an aria-label, so it's also in the HTML that crawlers and AI agents read. */}
+              <span className="sr-only">{`${CATEGORY_LABELS[category]}: ${ratingWord(c)}. ${c.headline}`}</span>
             </span>
           </ChartTooltip>
         );

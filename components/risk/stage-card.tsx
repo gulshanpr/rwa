@@ -2,9 +2,10 @@ import { Check, Minus, X } from "lucide-react";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import type { Requirement, StageResult } from "@/lib/framework/stages";
+import { STAGE_NAMES } from "@/lib/labels";
 import { cn } from "@/lib/ui";
 
-export const STAGE_NAMES = ["Disclosed", "Protected", "Trust-minimized"] as const;
+export { STAGE_NAMES };
 
 function stageLabel(stage: StageResult["stage"]): string {
   return stage === null ? "Below Stage 0" : `Stage ${stage} · ${STAGE_NAMES[stage]}`;

@@ -1,5 +1,8 @@
 import type { Source } from "../schema/sourced";
 
+/** The framework version ratings follow: the latest `version` in app/changelog/page.mdx (a test keeps them in step). */
+export const FRAMEWORK_VERSION = "v1.0";
+
 export type CategoryId = "underlying" | "legal" | "counterparties" | "control" | "transparency" | "pricing" | "exit";
 
 /** Real asset, then who you trust, then whether you can see trouble coming and get out (framework.md). */
