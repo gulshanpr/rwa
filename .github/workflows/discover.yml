@@ -62,10 +62,11 @@ jobs:
 
       - uses: peter-evans/create-pull-request@v7
         with:
-          branch: discovery/auto
+          # One branch per asset: an alert run for one asset must not overwrite the changes found for the others.
+          branch: discovery/${{ inputs.asset || 'auto' }}
           delete-branch: true
           add-paths: discovered/**
           commit-message: "discovery: update snapshots"
-          title: "Discovery: onchain permissions changed"
+          title: "Discovery: onchain permissions changed (${{ inputs.asset || 'all assets' }})"
           body-path: .cache/discovery-summary.md
           labels: discovery
