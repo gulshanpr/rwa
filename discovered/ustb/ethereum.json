@@ -1,6 +1,6 @@
 {
   "asset": "ustb",
-  "block": 26183258,
+  "block": 26615973,
   "chain": "ethereum",
   "contracts": {
     "0x43415eB6ff9DB7E26A15b704e7A3eDCe97d31C4e": {
@@ -117,17 +117,27 @@
     "0x7747940aDBc7191f877a9B90596E0DA4f8deb2Fe": {
       "kind": "eoa"
     },
+    "0x96B09Fe97909222876705663fF138f371BCf6E67": {
+      "executors": [
+        "0xad309BB6f13074128b4F23EF9EA2fe8552AfCA83"
+      ],
+      "kind": "timelock",
+      "minDelaySeconds": 172800,
+      "proposers": [
+        "0xad309BB6f13074128b4F23EF9EA2fe8552AfCA83"
+      ]
+    },
     "0xad309BB6f13074128b4F23EF9EA2fe8552AfCA83": {
       "kind": "eoa"
     },
     "0xb9d285DCaD879513DC9c1A3b2e0CCcB21c3c2146": {
       "kind": "proxy-admin",
-      "owner": "0xad309BB6f13074128b4F23EF9EA2fe8552AfCA83"
+      "owner": "0x96B09Fe97909222876705663fF138f371BCf6E67"
     },
     "0xbD09445048322ed9d83F99cEdE8f8dc0fc0FBD46": {
       "kind": "proxy-admin",
       "owner": "0x7747940aDBc7191f877a9B90596E0DA4f8deb2Fe"
     }
   },
-  "timestamp": "2026-10-13T11:25:47Z"
+  "timestamp": "2026-12-12T18:32:35Z"
 }

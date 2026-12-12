@@ -1,6 +1,6 @@
 {
   "asset": "mf-one",
-  "block": 26190122,
+  "block": 26615972,
   "chain": "ethereum",
   "contracts": {
     "0x0312A9D1Ff2372DDEdCBB21e4B6389aFc919aC4B": {
@@ -35,6 +35,11 @@
       "permissions": [
         {
           "holder": "0x375ea756418fe30Eea21E1189104974c185aBB48",
+          "power": "burn-from",
+          "via": "mFONE.burn · M_FONE_BURN_OPERATOR_ROLE. burn(from, amount) destroys any holder's tokens"
+        },
+        {
+          "holder": "0x4233cFCD2047eF862c9385b86636E2A648E92397",
           "power": "burn-from",
           "via": "mFONE.burn · M_FONE_BURN_OPERATOR_ROLE. burn(from, amount) destroys any holder's tokens"
         },
@@ -175,6 +180,11 @@
         },
         {
           "holder": "0x6cf7C5e83fC4Ce7928839805a2e64b169263eDc5",
+          "power": "freeze",
+          "via": "BLACKLIST_OPERATOR_ROLE on the shared controller. One blacklisted address cannot send or receive"
+        },
+        {
+          "holder": "0x6F96C7948845CfadB75c79Ef72421D2a546ff210",
           "power": "freeze",
           "via": "BLACKLIST_OPERATOR_ROLE on the shared controller. One blacklisted address cannot send or receive"
         },
@@ -324,6 +334,11 @@
           "via": "BLACKLIST_OPERATOR_ROLE on the shared controller. One blacklisted address cannot send or receive"
         },
         {
+          "holder": "0xE1e1AC3BdD329ddD6Af7Ee240d7ca7f0e1215b25",
+          "power": "freeze",
+          "via": "BLACKLIST_OPERATOR_ROLE on the shared controller. One blacklisted address cannot send or receive"
+        },
+        {
           "holder": "0xEcA221776539bBfDDDB342BF14729840B20a976d",
           "power": "freeze",
           "via": "BLACKLIST_OPERATOR_ROLE on the shared controller. One blacklisted address cannot send or receive"
@@ -340,6 +355,11 @@
         },
         {
           "holder": "0x41438435c20B1C2f1fcA702d387889F346A0C3DE",
+          "power": "mint",
+          "via": "mFONE.mint · M_FONE_MINT_OPERATOR_ROLE on the shared controller"
+        },
+        {
+          "holder": "0x4233cFCD2047eF862c9385b86636E2A648E92397",
           "power": "mint",
           "via": "mFONE.mint · M_FONE_MINT_OPERATOR_ROLE on the shared controller"
         },
@@ -480,6 +500,11 @@
         },
         {
           "holder": "0x6cf7C5e83fC4Ce7928839805a2e64b169263eDc5",
+          "power": "set-compliance",
+          "via": "GREENLIST_OPERATOR_ROLE. Deposit and redemption vaults reject addresses that are not greenlisted"
+        },
+        {
+          "holder": "0x6F96C7948845CfadB75c79Ef72421D2a546ff210",
           "power": "set-compliance",
           "via": "GREENLIST_OPERATOR_ROLE. Deposit and redemption vaults reject addresses that are not greenlisted"
         },
@@ -634,6 +659,11 @@
           "via": "GREENLIST_OPERATOR_ROLE. Deposit and redemption vaults reject addresses that are not greenlisted"
         },
         {
+          "holder": "0xE1e1AC3BdD329ddD6Af7Ee240d7ca7f0e1215b25",
+          "power": "set-compliance",
+          "via": "GREENLIST_OPERATOR_ROLE. Deposit and redemption vaults reject addresses that are not greenlisted"
+        },
+        {
           "holder": "0xEcA221776539bBfDDDB342BF14729840B20a976d",
           "power": "set-compliance",
           "via": "GREENLIST_OPERATOR_ROLE. Deposit and redemption vaults reject addresses that are not greenlisted"
@@ -723,6 +753,12 @@
         "implementation": "0xE802E0C7a2a65dd72926Aa34c27236c83A80Be50",
         "type": "eip1967"
       },
+      "role": "service",
+      "verified": true
+    },
+    "0x4233cFCD2047eF862c9385b86636E2A648E92397": {
+      "name": "MidasLzMintBurnOFTAdapter",
+      "permissions": [],
       "role": "service",
       "verified": true
     },
@@ -846,6 +882,11 @@
       "kind": "contract",
       "name": "MFOneDepositVault"
     },
+    "0x4233cFCD2047eF862c9385b86636E2A648E92397": {
+      "controllers": [],
+      "kind": "contract",
+      "name": "MidasLzMintBurnOFTAdapter"
+    },
     "0x428DB70E0a8b39Fc2e35F442c118C66c2E72CeA4": {
       "kind": "eoa"
     },
@@ -882,6 +923,9 @@
       "kind": "eoa"
     },
     "0x683949B2b4F988628b2845C4E1b75Ea16A0fAfb4": {
+      "kind": "eoa"
+    },
+    "0x6F96C7948845CfadB75c79Ef72421D2a546ff210": {
       "kind": "eoa"
     },
     "0x6cf7C5e83fC4Ce7928839805a2e64b169263eDc5": {
@@ -972,6 +1016,9 @@
     "0xE10aBe1aF40afa411190cF776EAD838F8D70D9D3": {
       "kind": "eoa"
     },
+    "0xE1e1AC3BdD329ddD6Af7Ee240d7ca7f0e1215b25": {
+      "kind": "eoa"
+    },
     "0xE3EEe3e0D2398799C884a47FC40C029C8e241852": {
       "executors": [
         "0xB60842E9DaBCd1C52e354ac30E82a97661cB7E89"
@@ -1017,5 +1064,5 @@
       "kind": "eoa"
     }
   },
-  "timestamp": "2026-10-14T10:24:11Z"
+  "timestamp": "2026-12-12T18:32:23Z"
 }
