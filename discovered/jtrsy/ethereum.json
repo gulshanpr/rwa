@@ -1,6 +1,6 @@
 {
   "asset": "jtrsy",
-  "block": 26183886,
+  "block": 26613578,
   "chain": "ethereum",
   "contracts": {
     "0x12a110cE5f0FC871cC72Bc7ECaF35cf39DD0f43e": {
@@ -22,11 +22,6 @@
           "via": "BalanceSheet.updateManager · auth (wards)"
         },
         {
-          "holder": "0x2B0fb28ADE869C3076A87Bb6f787A3E616e67cfb",
-          "power": "allocate",
-          "via": "BalanceSheet.withdraw, deposit · isManager(pool 281474976710662), moves pool escrow assets"
-        },
-        {
           "holder": "0x95d24A7A76fe73d0B27dD6b7FDc3cC71261237A9",
           "power": "allocate",
           "via": "BalanceSheet.withdraw, deposit · isManager(pool 281474976710662), moves pool escrow assets"
@@ -40,11 +35,6 @@
           "holder": "0xF48256AbDDf96EcDDc4B3DbD23E8C1921f9761Ae",
           "power": "allocate",
           "via": "BalanceSheet.withdraw, deposit · isManager(pool 281474976710662), moves pool escrow assets"
-        },
-        {
-          "holder": "0x2B0fb28ADE869C3076A87Bb6f787A3E616e67cfb",
-          "power": "burn-from",
-          "via": "BalanceSheet.revoke · isManager(pool 281474976710662)"
         },
         {
           "holder": "0x95d24A7A76fe73d0B27dD6b7FDc3cC71261237A9",
@@ -62,11 +52,6 @@
           "via": "BalanceSheet.revoke · isManager(pool 281474976710662)"
         },
         {
-          "holder": "0x2B0fb28ADE869C3076A87Bb6f787A3E616e67cfb",
-          "power": "force-transfer",
-          "via": "BalanceSheet.transferSharesFrom · isManager(pool 281474976710662)"
-        },
-        {
           "holder": "0x95d24A7A76fe73d0B27dD6b7FDc3cC71261237A9",
           "power": "force-transfer",
           "via": "BalanceSheet.transferSharesFrom · isManager(pool 281474976710662)"
@@ -82,11 +67,6 @@
           "via": "BalanceSheet.transferSharesFrom · isManager(pool 281474976710662)"
         },
         {
-          "holder": "0x2B0fb28ADE869C3076A87Bb6f787A3E616e67cfb",
-          "power": "mint",
-          "via": "BalanceSheet.issue · isManager(pool 281474976710662)"
-        },
-        {
           "holder": "0x95d24A7A76fe73d0B27dD6b7FDc3cC71261237A9",
           "power": "mint",
           "via": "BalanceSheet.issue · isManager(pool 281474976710662)"
@@ -100,11 +80,6 @@
           "holder": "0xF48256AbDDf96EcDDc4B3DbD23E8C1921f9761Ae",
           "power": "mint",
           "via": "BalanceSheet.issue · isManager(pool 281474976710662)"
-        },
-        {
-          "holder": "0x2B0fb28ADE869C3076A87Bb6f787A3E616e67cfb",
-          "power": "set-price",
-          "via": "BalanceSheet.overridePricePoolPerShare, overridePricePoolPerAsset · isManager(pool 281474976710662), within one transaction"
         },
         {
           "holder": "0x95d24A7A76fe73d0B27dD6b7FDc3cC71261237A9",
@@ -354,7 +329,6 @@
     },
     "0x12a110cE5f0FC871cC72Bc7ECaF35cf39DD0f43e": {
       "controllers": [
-        "0x2B0fb28ADE869C3076A87Bb6f787A3E616e67cfb",
         "0x7Bf090B97f896fB77e852CC98aa52A8Cb7DC02eC",
         "0x95d24A7A76fe73d0B27dD6b7FDc3cC71261237A9",
         "0xB6c9aF6D9896C822be9E5F311Dd3eaD749aC3d85",
@@ -363,19 +337,6 @@
       ],
       "kind": "contract",
       "name": "BalanceSheet"
-    },
-    "0x2B0fb28ADE869C3076A87Bb6f787A3E616e67cfb": {
-      "kind": "safe",
-      "modules": [],
-      "owners": [
-        "0x7D260305B937242200b13DA96f2d2EFC5e36bEf8",
-        "0xaE666E05800479F9967FAf2a43E94b05fdD85cB7",
-        "0xDa2a2Bf5442E8D157957d9B72A427ee52c923aD1",
-        "0x269927C8013Ba4579c334807B81354EABeB014b2",
-        "0x9eDec77dd2651Ce062ab17e941347018AD4eAEA9",
-        "0xc89D382ebc8Aff612A3493D3A07d2aA996726F3F"
-      ],
-      "threshold": 2
     },
     "0x4d47a7a89478745200Bd51c26bA87664538Df541": {
       "kind": "eoa"
@@ -477,5 +438,5 @@
       "name": "MessageDispatcher"
     }
   },
-  "timestamp": "2026-10-13T13:31:47Z"
+  "timestamp": "2026-12-12T10:32:47Z"
 }
