@@ -25,7 +25,8 @@ export interface ExitLiquidity {
   instantUnknown: boolean;
 }
 
-function settlementDays(settlement: string): number {
+/** "T+3" → 3. */
+export function settlementDays(settlement: string): number {
   return Number(settlement.replace("T+", ""));
 }
 

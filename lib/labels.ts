@@ -28,6 +28,14 @@ export const WHO_CAN_REDEEM_LABELS: Record<Asset["exit"]["redemption"]["whoCanRe
   "issuer-approved": "Case-by-case, issuer approval",
 };
 
+export const DEALING_LABELS: Record<Asset["exit"]["dealing"]["value"], string> = {
+  continuous: "Any time",
+  daily: "Daily",
+  weekly: "Weekly",
+  monthly: "Monthly",
+  quarterly: "Quarterly",
+};
+
 export const PROTOCOL_LABELS = { morpho: "Morpho", aave: "Aave", euler: "Euler" } as const;
 
 const LEGAL_SUFFIX = /,?\s+(Inc\.?|LLC|L\.?P\.?|Ltd\.?|Limited|SPC|GmbH)$/i;
