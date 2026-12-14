@@ -7,7 +7,7 @@ import { MarketShare } from "@/components/home/market-share";
 import { NeedsAttention } from "@/components/home/needs-attention";
 import { RiskOverview } from "@/components/home/risk-overview";
 import { Card } from "@/components/ui/card";
-import { getAlerts } from "@/lib/live-store";
+import { getSiteAlerts } from "@/lib/site-live";
 import { formatPct, formatUsd, formatUsdFull } from "@/lib/format";
 import { shortEntityName } from "@/lib/labels";
 import { ASSET_CLASSES, getProfiles } from "@/lib/profile";
@@ -22,7 +22,7 @@ const SEVERITIES: AlertSeverity[] = ["critical", "high", "medium", "low"];
 export default async function HomePage() {
   const profiles = await getProfiles();
   const rows = await assetRows();
-  const alerts = await getAlerts();
+  const alerts = await getSiteAlerts();
   const tickers = new Map(profiles.map((p) => [p.asset.slug, p.asset.ticker]));
 
   const total = profiles.reduce((s, p) => s + (p.stats.aumUsd ?? 0), 0);

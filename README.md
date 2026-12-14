@@ -40,7 +40,7 @@ bun rwa import|export|check   # sync files <-> Postgres
 
 Worker jobs: `watcher` (1 min), `oracles` (15 min), `supply`, `morpho`, `aave` (hourly), `aum` (6 h), `edgar` (daily), `gleif` (weekly).
 
-`next build` reads the catalog from the files even when `DATABASE_URL` is set, so a deploy is reproducible from its commit (override with `CATALOG_SOURCE=db`). PGlite serves one connection at a time, so build locally without `DATABASE_URL`.
+The site and the worker read the catalog from the files even when `DATABASE_URL` is set, so a catalog edit made in Postgres shows after `bun rwa export` and a deploy (override with `CATALOG_SOURCE=db`). Live data and alerts come from Postgres through a cache all pages share, at most an hour old. Both keep Neon's monthly transfer low. PGlite serves one connection at a time, so build locally without `DATABASE_URL`.
 
 ## Adding an asset
 
