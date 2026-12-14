@@ -15,6 +15,10 @@ export function Footer() {
           <a href={SITE.repoUrl} target="_blank" rel="noreferrer" className="hover:text-fg">
             GitHub
           </a>
+          {/* Plain link: a text file, not a page the router can render. */}
+          <a href="/llms.txt" className="hover:text-fg">
+            For AI agents
+          </a>
         </nav>
         <p className="max-w-4xl text-label font-normal text-fg-subtle">{SITE.disclaimer}</p>
       </div>

@@ -1,27 +1,14 @@
 import { explorerAddress } from "./chains";
 import type { AssetProfile } from "./profile";
+import type { TabId } from "./tabs";
 
-interface CitedSource {
+export interface CitedSource {
   field: string;
   url?: string;
   tx?: string;
   note?: string;
   checkedAt?: string;
 }
-
-/** Asset page tabs, in display order. `null` is the overview. */
-export type TabId =
-  | "overview"
-  | "underlying"
-  | "counterparties"
-  | "control"
-  | "transparency"
-  | "pricing"
-  | "exit"
-  | "legal"
-  | "defi"
-  | "history"
-  | "sources";
 
 const SECTION_TABS: Record<string, TabId> = {
   access: "overview",
@@ -61,7 +48,26 @@ function walk(value: unknown, path: string[], out: { path: string[]; source: Cit
   for (const [k, v] of Object.entries(obj)) walk(v, [...path, k], out);
 }
 
-export function collectSources(profile: AssetProfile): Partial<Record<TabId, CitedSource[]>> {
+/** The newest `checkedAt` or `searchedAt` in a curated profile: the date its facts were last checked. */
+export function factsCheckedAt(asset: AssetProfile["asset"]): string | undefined {
+  let latest: string | undefined;
+  const visit = (value: unknown) => {
+    if (!value || typeof value !== "object") return;
+    for (const [k, v] of Object.entries(value)) {
+      if ((k === "checkedAt" || k === "searchedAt") && typeof v === "string") {
+        if (!latest || v > latest) latest = v;
+      } else visit(v);
+    }
+  };
+  visit(asset);
+  return latest;
+}
+
+/** `contracts: false` leaves out the discovered contracts, one source per contract. */
+export function collectSources(
+  profile: AssetProfile,
+  { contracts = true }: { contracts?: boolean } = {},
+): Partial<Record<TabId, CitedSource[]>> {
   const groups: Partial<Record<TabId, CitedSource[]>> = {};
   const push = (tab: TabId, s: CitedSource) => (groups[tab] ??= []).push(s);
 
@@ -99,7 +105,7 @@ export function collectSources(profile: AssetProfile): Partial<Record<TabId, Cit
       checkedAt: asOf,
     });
   }
-  for (const s of profile.snapshots) {
+  for (const s of contracts ? profile.snapshots : []) {
     for (const [address, c] of Object.entries(s.discovered.contracts)) {
       push("control", {
         field: `${c.name} contract`,

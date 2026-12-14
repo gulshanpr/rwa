@@ -9,24 +9,10 @@ import { Table, Td, Th, Tr } from "@/components/ui/table";
 import { Tag } from "@/components/ui/tag";
 import { tabMetadata } from "@/lib/asset-meta";
 import { bestReport, FRESHNESS_TARGET, reportTests } from "@/lib/framework/transparency";
-import { FRESHNESS_LABELS } from "@/lib/labels";
+import { DATA_SOURCE_LABELS, FRESHNESS_LABELS, GRANULARITY_LABELS, VERIFIABILITY_LABELS } from "@/lib/labels";
 import { getProfile, nameOf } from "@/lib/profile";
 
-export const generateMetadata = tabMetadata("Transparency");
-
-const SOURCE_LABELS = {
-  issuer: "Issuer",
-  "fund-administrator": "Fund administrator",
-  custodian: "Custodian",
-  independent: "Independent firm",
-} as const;
-const GRANULARITY_LABELS = { nav: "Single NAV", "asset-class": "By asset class", position: "Every position" } as const;
-const VERIFIABILITY_LABELS = {
-  "self-reported": "Self-reported",
-  attestation: "Attestation",
-  audit: "Audit",
-  cryptographic: "Cryptographic",
-} as const;
+export const generateMetadata = tabMetadata("transparency");
 
 function Mark({ ok }: { ok: boolean }) {
   return ok ? (
@@ -93,7 +79,7 @@ export default async function TransparencyPage({ params }: PageProps<"/assets/[s
                       </p>
                     </Td>
                     <Td>
-                      <Cell ok={tests.independent}>{SOURCE_LABELS[r.dataSource]}</Cell>
+                      <Cell ok={tests.independent}>{DATA_SOURCE_LABELS[r.dataSource]}</Cell>
                     </Td>
                     <Td>
                       <Cell ok={tests.position}>{GRANULARITY_LABELS[r.granularity]}</Cell>

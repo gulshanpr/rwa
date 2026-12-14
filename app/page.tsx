@@ -13,9 +13,17 @@ import { shortEntityName } from "@/lib/labels";
 import { ASSET_CLASSES, getProfiles } from "@/lib/profile";
 import { assetRows, categoryDistribution, valueBy } from "@/lib/rows";
 import type { AlertSeverity } from "@/lib/schema/live";
+import { pageMetadata } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 
 export const revalidate = 300;
+
+export const metadata = pageMetadata({
+  path: "/",
+  title: `${SITE.name} · Tokenized assets, risk-checked`,
+  description: `${SITE.description} Tokenized Treasuries and private credit, rated across seven risk categories and Stages 0 to 2.`,
+  absoluteTitle: true,
+});
 
 const SEVERITIES: AlertSeverity[] = ["critical", "high", "medium", "low"];
 

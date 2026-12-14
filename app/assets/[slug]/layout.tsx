@@ -1,17 +1,21 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AssetLogo } from "@/components/asset/asset-logo";
+import { CitePage } from "@/components/asset/cite-page";
 import { AssetTabs } from "@/components/asset/asset-tabs";
 import { ScrollToTop } from "@/components/asset/scroll-to-top";
 import { SampleBanner } from "@/components/data/sample-banner";
 import { StatCard } from "@/components/data/stat-card";
 import { Breadcrumb } from "@/components/layout/breadcrumb";
-import { STAGE_NAMES } from "@/components/risk/stage-card";
+import { JsonLd } from "@/components/seo/json-ld";
 import { Tag } from "@/components/ui/tag";
+import { profileDates } from "@/lib/agents/asset";
 import { formatDuration, formatPct, formatUsd, formatUsdFull } from "@/lib/format";
 import { POWER_LABELS } from "@/lib/framework/permissions";
-import { INVESTOR_LABELS } from "@/lib/labels";
+import { FRAMEWORK_VERSION } from "@/lib/framework/types";
+import { INVESTOR_LABELS, STAGE_NAMES } from "@/lib/labels";
 import { ASSET_CLASSES, getProfile, getProfiles } from "@/lib/profile";
+import { assetJsonLd } from "@/lib/seo";
+import { SITE } from "@/lib/site";
 import type { RiskVisual } from "@/lib/ui";
 
 export const dynamicParams = false;
@@ -19,16 +23,6 @@ export const revalidate = 300;
 
 export async function generateStaticParams() {
   return (await getProfiles()).map((p) => ({ slug: p.asset.slug }));
-}
-
-export async function generateMetadata({ params }: LayoutProps<"/assets/[slug]">): Promise<Metadata> {
-  const { slug } = await params;
-  const p = await getProfile(slug);
-  if (!p) return {};
-  return {
-    title: `${p.asset.ticker} risk profile`,
-    description: `${p.asset.name}: ${p.rating.risks[0]?.text ?? p.asset.description}`,
-  };
 }
 
 const FRESHNESS: Record<string, { color: RiskVisual; label: string }> = {
@@ -43,9 +37,11 @@ export default async function AssetLayout({ children, params }: LayoutProps<"/as
   const { asset, stats, entities, rating } = profile;
   const stage = rating.stage;
   const cls = ASSET_CLASSES[asset.assetClass];
+  const dates = profileDates(profile);
 
   return (
     <>
+      <JsonLd data={assetJsonLd(profile)} />
       <ScrollToTop slug={asset.slug} />
       <Breadcrumb
         items={[
@@ -159,6 +155,16 @@ export default async function AssetLayout({ children, params }: LayoutProps<"/as
 
       <AssetTabs slug={asset.slug} />
       {children}
+      <CitePage
+        slug={asset.slug}
+        ticker={asset.ticker}
+        site={SITE.name}
+        origin={SITE.url}
+        version={FRAMEWORK_VERSION}
+        factsCheckedAt={dates.factsCheckedAt}
+        permissionsReadAt={dates.permissionsReadAt}
+        liveAsOf={dates.liveAsOf}
+      />
     </>
   );
 }

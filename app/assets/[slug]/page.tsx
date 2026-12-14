@@ -8,6 +8,7 @@ import { RosetteCard } from "@/components/risk/rosette-card";
 import { StageCard } from "@/components/risk/stage-card";
 import { Card } from "@/components/ui/card";
 import { Table, Td, Th, Tr } from "@/components/ui/table";
+import { tabMetadata } from "@/lib/asset-meta";
 import { CHAINS } from "@/lib/chains";
 import { formatUsd, formatUsdFull } from "@/lib/format";
 import { bestReport } from "@/lib/framework/transparency";
@@ -15,6 +16,8 @@ import type { Tone } from "@/lib/framework/types";
 import { FRESHNESS_LABELS, INVESTOR_LABELS, TOKEN_STANDARD_LABELS } from "@/lib/labels";
 import { getProfile, nameOf } from "@/lib/profile";
 import { RISK_WORD } from "@/lib/ui";
+
+export const generateMetadata = tabMetadata("overview");
 
 const TONE_RANK: Record<Tone, number> = { grey: 0, green: 1, yellow: 2, red: 3 };
 /** The overview shows at most this many findings per category, so one category can't fill the list. */

@@ -4,6 +4,16 @@ export const metadata = { title: "Changelog" };
 
 Changes to the framework, scoring rules, data and site, newest first. The full history is on [GitHub](https://github.com/gulshanpr/rwa/commits/main).
 
+<ChangelogEntry date="2026-12-09" kind="site" title="Readable by AI agents">
+
+- Every page has a Markdown copy: add `.md` to its URL, for example `/assets/buidl.md`. The home page is `/index.md`, and a request that sends `Accept: text/markdown` gets the copy at the page's own URL. An asset's copy is its whole profile in one file, with each fact's source and the date it was checked.
+- `/llms.txt` lists every copy, and `/llms-full.txt` holds the home page, the methodology and every profile in one file.
+- Each asset page ends with a ready-made citation, the dates behind it, and links to its Markdown copy.
+- Each `[src]` marker now links to its source, so the source is in the page for tools that read it. Ratings shown as colored dots are also written out for screen readers.
+- Pages carry canonical URLs and structured data, and the site has a sitemap and a robots.txt that welcomes AI crawlers.
+
+</ChangelogEntry>
+
 <ChangelogEntry date="2026-10-30" kind="site" title="A simpler site">
 
 - The asset-class pages are now a filter in the screener. Old `/asset-classes/…` links redirect to `/screener?class=…`.

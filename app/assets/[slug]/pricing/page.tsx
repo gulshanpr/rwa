@@ -11,36 +11,17 @@ import { Tag } from "@/components/ui/tag";
 import { tabMetadata } from "@/lib/asset-meta";
 import { CHAINS } from "@/lib/chains";
 import { formatDateTime, formatDuration, formatUsdFull } from "@/lib/format";
-import { PRICE_MODEL_LABELS, PROTOCOL_LABELS } from "@/lib/labels";
+import {
+  DATA_ORIGIN_LABELS,
+  LOSS_RECOGNITION_LABELS,
+  PRICE_MODEL_LABELS,
+  PRICE_WRITER_LABELS,
+  PROTOCOL_LABELS,
+  VAULT_WRITER_LABELS,
+} from "@/lib/labels";
 import { getProfile, nameOf } from "@/lib/profile";
 
-export const generateMetadata = tabMetadata("Pricing");
-
-const WRITER_LABELS = {
-  eoa: "A single key (EOA)",
-  "issuer-multisig": "Issuer-controlled multisig",
-  "single-provider": "Single data provider",
-  "oracle-network": "Independent oracle network",
-} as const;
-
-const VAULT_WRITER_LABELS = {
-  eoa: "A single key (EOA) can write it down or back up",
-  "issuer-multisig": "An issuer-controlled multisig can write it down or back up",
-  governance: "Only timelocked governance can write it down",
-  none: "Nobody; it follows the contract's accounting",
-} as const;
-
-const LOSS_LABELS = {
-  immediate: "At once",
-  "next-nav": "At the next NAV strike",
-  delayed: "Later than they happen",
-} as const;
-
-const ORIGIN_LABELS = {
-  issuer: "Issuer (self-reported)",
-  "fund-administrator": "Fund administrator",
-  custodian: "Custodian",
-} as const;
+export const generateMetadata = tabMetadata("pricing");
 
 export default async function PricingPage({ params }: PageProps<"/assets/[slug]/pricing">) {
   const { slug } = await params;
@@ -68,7 +49,7 @@ export default async function PricingPage({ params }: PageProps<"/assets/[slug]/
                 : []),
               {
                 label: "Write-downs reach the price",
-                value: LOSS_LABELS[p.lossRecognition.value],
+                value: LOSS_RECOGNITION_LABELS[p.lossRecognition.value],
                 source: p.lossRecognition.source,
               },
               ...(p.secondaryDiscount
@@ -109,7 +90,7 @@ export default async function PricingPage({ params }: PageProps<"/assets/[slug]/
                 },
                 { label: "Method", value: <span className="font-mono text-[12px]">{ref.method}</span> },
                 { label: "Who can change it", value: VAULT_WRITER_LABELS[ref.writer], source: ref.source },
-                { label: "Data comes from", value: ORIGIN_LABELS[ref.dataOrigin], source: ref.source },
+                { label: "Data comes from", value: DATA_ORIGIN_LABELS[ref.dataOrigin], source: ref.source },
                 { label: "Expected cadence", value: "Every block (accrues continuously)" },
                 { label: "History onchain", value: ref.historyOnchain ? "Yes" : "No" },
               ]}
@@ -136,8 +117,8 @@ export default async function PricingPage({ params }: PageProps<"/assets/[slug]/
                     <span className="text-fg-muted">Not recorded yet</span>
                   ),
                 },
-                { label: "Who writes it", value: WRITER_LABELS[ref.writer], source: ref.source },
-                { label: "Data comes from", value: ORIGIN_LABELS[ref.dataOrigin], source: ref.source },
+                { label: "Who writes it", value: PRICE_WRITER_LABELS[ref.writer], source: ref.source },
+                { label: "Data comes from", value: DATA_ORIGIN_LABELS[ref.dataOrigin], source: ref.source },
                 { label: "Expected cadence", value: `Every ${formatDuration(ref.cadenceSeconds)}` },
                 { label: "History onchain", value: ref.historyOnchain ? "Yes" : "No" },
               ]}

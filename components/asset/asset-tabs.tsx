@@ -2,34 +2,20 @@
 
 import Link from "next/link";
 import { useSelectedLayoutSegment } from "next/navigation";
+import { ASSET_TABS, assetPath } from "@/lib/tabs";
 import { cn } from "@/lib/ui";
 
-// The seven risk categories in framework order, then supporting data.
-const TABS = [
-  { segment: null, label: "Overview" },
-  { segment: "underlying", label: "Underlying" },
-  { segment: "legal", label: "Legal" },
-  { segment: "counterparties", label: "Counterparties" },
-  { segment: "control", label: "Control" },
-  { segment: "transparency", label: "Transparency" },
-  { segment: "pricing", label: "Pricing" },
-  { segment: "exit", label: "Exit" },
-  { segment: "defi", label: "DeFi exposure" },
-  { segment: "history", label: "History" },
-  { segment: "sources", label: "Sources" },
-] as const;
-
 export function AssetTabs({ slug }: { slug: string }) {
-  const active = useSelectedLayoutSegment();
+  const active = useSelectedLayoutSegment() ?? "overview";
   return (
     <nav aria-label="Asset sections" className="-mx-4 mb-5 overflow-x-auto border-b border-line px-4 md:mx-0 md:px-0">
       <ul className="flex min-w-max gap-5">
-        {TABS.map((t) => {
-          const isActive = active === t.segment;
+        {ASSET_TABS.map((t) => {
+          const isActive = active === t.id;
           return (
-            <li key={t.label}>
+            <li key={t.id}>
               <Link
-                href={t.segment ? `/assets/${slug}/${t.segment}` : `/assets/${slug}`}
+                href={assetPath(slug, t.id)}
                 aria-current={isActive ? "page" : undefined}
                 scroll={false}
                 className={cn(

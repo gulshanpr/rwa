@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { CATEGORY_LABELS, CATEGORY_ORDER, CATEGORY_QUESTIONS, type CategoryId } from "@/lib/framework/types";
 import type { AlertSeverity } from "@/lib/schema/live";
-import { cn, RISK_DOT, RISK_WORD, SEVERITY_DOT, type RiskVisual } from "@/lib/ui";
+import { cn, RATING_STATES, RISK_DOT, RISK_WORD, SEVERITY_DOT } from "@/lib/ui";
 
 // Building blocks for app/methodology/page.mdx. Plain divs with list roles, so the prose list styles don't apply.
 
@@ -116,21 +116,10 @@ export function RiskGrid() {
   );
 }
 
-const STATES: { rating: RiskVisual; meaning: string }[] = [
-  { rating: "green", meaning: "No known problem in this category." },
-  { rating: "yellow", meaning: "A weakness worth knowing about." },
-  { rating: "red", meaning: "A serious problem: it can cause a loss or stop holders getting out." },
-  {
-    rating: "unverified",
-    meaning: "A fact isn't public and could make things worse. Shown with the worst color we could confirm.",
-  },
-  { rating: "not-assessed", meaning: "Not rated yet. Only Legal Claim, until a legal reviewer joins." },
-];
-
 export function RatingStates() {
   return (
     <div role="list" className="my-5 divide-y divide-line rounded-control border border-line text-[14px] leading-6">
-      {STATES.map((s) => (
+      {RATING_STATES.map((s) => (
         <div role="listitem" key={s.rating} className="flex flex-col gap-0.5 px-4 py-2.5 sm:flex-row sm:gap-3">
           <span className="flex w-28 shrink-0 items-center gap-2 font-medium sm:h-6">
             <span aria-hidden className={cn("size-2.5 shrink-0 rounded-full", RISK_DOT[s.rating])} />

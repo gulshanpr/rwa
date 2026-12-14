@@ -8,9 +8,14 @@ import type { Source } from "@/lib/schema/sourced";
 import { explorerTx } from "@/lib/chains";
 import type { Chain } from "@/lib/schema/asset";
 
+/**
+ * `[src]` after a sourced value. It's a real link to the source, so the URL is in the HTML for crawlers and
+ * AI agents: a mouse click opens it, hover shows the details. A tap shows the details first, as before.
+ */
 export function SourceMarker({ source, chain = "ethereum" }: { source: Source; chain?: Chain }) {
   const [open, setOpen] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const touch = useRef(false);
   const href = source.url ?? (source.tx ? explorerTx(chain, source.tx) : undefined);
 
   const show = () => {
@@ -24,15 +29,28 @@ export function SourceMarker({ source, chain = "ethereum" }: { source: Source; c
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger asChild>
-        <button
-          type="button"
+        <a
+          href={href}
+          target="_blank"
+          rel="noreferrer"
           onMouseEnter={show}
           onMouseLeave={hide}
-          aria-label="Show source"
-          className="ml-1 inline-flex align-super font-mono text-[10px] leading-none text-fg-subtle hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
+          onPointerDown={(e) => {
+            touch.current = e.pointerType !== "mouse";
+          }}
+          onClick={(e) => {
+            if (!touch.current) return;
+            touch.current = false;
+            // A tap toggles the details instead of leaving the page. Preventing the default also skips Radix's
+            // own toggle, so toggle here.
+            e.preventDefault();
+            setOpen((o) => !o);
+          }}
+          aria-label={`Source, checked ${formatDate(source.checkedAt)}`}
+          className="ml-1 inline-flex align-super font-mono text-[10px] leading-none text-fg-subtle no-underline hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
         >
           [src]
-        </button>
+        </a>
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content

@@ -9,14 +9,9 @@ import { tabMetadata } from "@/lib/asset-meta";
 import { formatDate } from "@/lib/format";
 import { GOVERNMENT_TYPES, HOLDING_LABELS } from "@/lib/framework/underlying";
 import { getProfile } from "@/lib/profile";
+import { CREDIT_QUALITY_LABELS } from "@/lib/labels";
 
-export const generateMetadata = tabMetadata("Underlying Asset");
-
-const QUALITY_LABELS = {
-  "investment-grade": "Investment grade",
-  "high-yield": "High yield",
-  unrated: "Unrated",
-} as const;
+export const generateMetadata = tabMetadata("underlying");
 
 export default async function UnderlyingPage({ params }: PageProps<"/assets/[slug]/underlying">) {
   const { slug } = await params;
@@ -27,7 +22,7 @@ export default async function UnderlyingPage({ params }: PageProps<"/assets/[slu
 
   const credit: Fact[] = [
     disclosedFact("Weighted average maturity", u.wamDays, (v) => `${v} days`),
-    ...(u.creditQuality ? [disclosedFact("Credit quality", u.creditQuality, (v) => QUALITY_LABELS[v])] : []),
+    ...(u.creditQuality ? [disclosedFact("Credit quality", u.creditQuality, (v) => CREDIT_QUALITY_LABELS[v])] : []),
     ...(u.securedPct ? [disclosedFact("Senior and secured", u.securedPct, (v) => `${v}%`)] : []),
     ...(u.largestObligorPct
       ? [disclosedFact("Largest borrower", u.largestObligorPct, (v) => `${v}% of the pool`)]

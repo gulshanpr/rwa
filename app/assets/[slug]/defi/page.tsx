@@ -11,7 +11,7 @@ import { formatDateTime, formatPct, formatUsd, formatUsdFull } from "@/lib/forma
 import { PROTOCOL_LABELS } from "@/lib/labels";
 import { getProfile } from "@/lib/profile";
 
-export const generateMetadata = tabMetadata("DeFi exposure");
+export const generateMetadata = tabMetadata("defi");
 
 export default async function DefiPage({ params }: PageProps<"/assets/[slug]/defi">) {
   const { slug } = await params;

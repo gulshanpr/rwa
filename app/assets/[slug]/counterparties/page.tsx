@@ -9,8 +9,9 @@ import { tabMetadata } from "@/lib/asset-meta";
 import { RAIL_LABELS } from "@/lib/framework/counterparties";
 import { getProfile, nameOf } from "@/lib/profile";
 import type { Role } from "@/lib/schema/asset";
+import { AUDITOR_TIER_LABELS } from "@/lib/labels";
 
-export const generateMetadata = tabMetadata("Counterparties");
+export const generateMetadata = tabMetadata("counterparties");
 
 const ROLES: { role: Role; key: "custodian" | "fundAdministrator" | "auditor" | "transferAgent"; label: string }[] = [
   { role: "custodian", key: "custodian", label: "Custodian" },
@@ -18,13 +19,6 @@ const ROLES: { role: Role; key: "custodian" | "fundAdministrator" | "auditor" | 
   { role: "auditor", key: "auditor", label: "Auditor" },
   { role: "transfer-agent", key: "transferAgent", label: "Transfer agent" },
 ];
-
-const TIER_LABELS = {
-  "big-four": "Big Four",
-  "pcaob-registered": "PCAOB-registered",
-  "global-network": "Major international network",
-  other: "Small firm",
-} as const;
 
 export default async function CounterpartiesPage({ params }: PageProps<"/assets/[slug]/counterparties">) {
   const { slug } = await params;
@@ -84,7 +78,7 @@ export default async function CounterpartiesPage({ params }: PageProps<"/assets/
                     {role === "auditor" ? (
                       tier ? (
                         <>
-                          {TIER_LABELS[tier.value]}
+                          {AUDITOR_TIER_LABELS[tier.value]}
                           <SourceMarker source={tier.source} />
                         </>
                       ) : (

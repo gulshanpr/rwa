@@ -43,6 +43,18 @@ export const RISK_WORD: Record<RiskVisual, string> = {
   grey: "Not rated",
 };
 
+/** What each category rating means, for the methodology and its Markdown copy. */
+export const RATING_STATES: { rating: Rating; meaning: string }[] = [
+  { rating: "green", meaning: "No known problem in this category." },
+  { rating: "yellow", meaning: "A weakness worth knowing about." },
+  { rating: "red", meaning: "A serious problem: it can cause a loss or stop holders getting out." },
+  {
+    rating: "unverified",
+    meaning: "A fact isn't public and could make things worse. Shown with the worst color we could confirm.",
+  },
+  { rating: "not-assessed", meaning: "Not rated yet. Only Legal Claim, until a legal reviewer joins." },
+];
+
 /** "Unverified, at least yellow" when we know the floor. */
 export function ratingWord(r: Pick<CategoryResult, "rating" | "floor">): string {
   return r.rating === "unverified" && r.floor && r.floor !== "green"

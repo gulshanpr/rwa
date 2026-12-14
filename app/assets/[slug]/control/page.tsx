@@ -16,14 +16,9 @@ import { buildControlGraph } from "@/lib/graph";
 import { addressLabel, getProfile } from "@/lib/profile";
 import { repoFileUrl } from "@/lib/site";
 import { RISK_WORD } from "@/lib/ui";
+import { BRIDGE_MECHANISM_LABELS } from "@/lib/labels";
 
-export const generateMetadata = tabMetadata("Control");
-
-const MECHANISM = {
-  native: "Issued natively",
-  "native+bridge": "Native, and a bridge can mint",
-  bridged: "Bridged copy",
-} as const;
+export const generateMetadata = tabMetadata("control");
 
 export default async function ControlPage({ params }: PageProps<"/assets/[slug]/control">) {
   const { slug } = await params;
@@ -77,7 +72,7 @@ export default async function ControlPage({ params }: PageProps<"/assets/[slug]/
                   <SourceMarker source={ch.source} />
                 </span>
                 <span className="text-right text-small text-fg-muted">
-                  {MECHANISM[ch.mechanism]}
+                  {BRIDGE_MECHANISM_LABELS[ch.mechanism]}
                   {ch.provider ? ` · ${ch.provider}` : ""}
                 </span>
               </li>
