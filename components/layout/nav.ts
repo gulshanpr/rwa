@@ -1,4 +1,4 @@
-import { Bell, History, House, Ruler, Search, type LucideIcon } from "lucide-react";
+import { Bell, History, Hourglass, House, Ruler, Search, type LucideIcon } from "lucide-react";
 
 interface NavItem {
   label: string;
@@ -12,6 +12,7 @@ export const NAV: { heading: string; items: NavItem[] }[] = [
     items: [
       { label: "Home", href: "/", icon: House },
       { label: "Screener", href: "/screener", icon: Search },
+      { label: "Redemptions", href: "/redemptions", icon: Hourglass },
       { label: "Alerts", href: "/alerts", icon: Bell },
     ],
   },

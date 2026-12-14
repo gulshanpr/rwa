@@ -8,7 +8,7 @@ import { Table, Td, Th, Tr } from "@/components/ui/table";
 import { tabMetadata } from "@/lib/asset-meta";
 import { formatDateTime, formatUsd, formatUsdFull } from "@/lib/format";
 import { hasMarket, MARKET_MAX_SLIPPAGE_PCT, MAX_SLIPPAGE_PCT, REAL_LIQUIDITY_USD } from "@/lib/framework/exit";
-import { WHO_CAN_REDEEM_LABELS } from "@/lib/labels";
+import { DEALING_LABELS, WHO_CAN_REDEEM_LABELS } from "@/lib/labels";
 import { getProfile } from "@/lib/profile";
 
 export const generateMetadata = tabMetadata("Exit");
@@ -19,13 +19,6 @@ const GATE_LABELS = {
   "issuer-discretion": "Can be suspended at issuer discretion",
 } as const;
 
-const DEALING_LABELS = {
-  continuous: "Any time",
-  daily: "Daily",
-  weekly: "Weekly",
-  monthly: "Monthly",
-  quarterly: "Quarterly",
-} as const;
 const LIQUIDATOR_LABELS = { anyone: "Anyone", allowlisted: "Allowlisted wallets only", none: "No" } as const;
 
 export default async function ExitPage({ params }: PageProps<"/assets/[slug]/exit">) {

@@ -1,7 +1,8 @@
-import { CATEGORY_LABELS, CATEGORY_ORDER, type CategoryId, type Color, type Rating } from "./framework";
+import { CATEGORY_LABELS, CATEGORY_ORDER, type CategoryId, type Color, type Finding, type Rating } from "./framework";
+import { settlementDays } from "./framework/exit";
 import type { Stage } from "./framework/stages";
 import { ASSET_CLASSES, getProfiles, type AssetProfile, type Flag } from "./profile";
-import type { AssetClass, Chain } from "./schema/asset";
+import type { Asset, AssetClass, Chain } from "./schema/asset";
 
 export interface CategoryCell {
   rating: Rating;
@@ -60,6 +61,67 @@ function toRow(p: AssetProfile): AssetRow {
 
 export async function assetRows(): Promise<AssetRow[]> {
   return (await getProfiles()).map(toRow);
+}
+
+/** The Exit checks a redemption term can fail, as rateExit names them (`exit.<id>`). */
+const REDEMPTION_CHECKS = ["settlement", "dealing", "notice", "lockup", "gates", "cap"] as const;
+export type RedemptionCheck = (typeof REDEMPTION_CHECKS)[number];
+
+export interface RedemptionRow {
+  slug: string;
+  ticker: string;
+  name: string;
+  manager: string;
+  assetClass: AssetClass;
+  assetClassLabel: string;
+  aumUsd: number | null;
+  exit: Asset["exit"];
+  /** null when the settlement time isn't public or there's no redemption. */
+  settlementDays: number | null;
+  exitRating: Rating;
+  /** The Exit rating's color for each term it checked. A term it didn't flag is missing. */
+  checks: Partial<Record<RedemptionCheck, Finding["color"]>>;
+  /** The newest date any redemption term was checked or searched for. */
+  reviewedAt: string | null;
+}
+
+/** Every `checkedAt` and `searchedAt` date under `value`. */
+function reviewDates(value: unknown): string[] {
+  if (Array.isArray(value)) return value.flatMap(reviewDates);
+  if (value === null || typeof value !== "object") return [];
+  return Object.entries(value).flatMap(([k, v]) =>
+    (k === "checkedAt" || k === "searchedAt") && typeof v === "string" ? [v] : reviewDates(v),
+  );
+}
+
+function toRedemptionRow(p: AssetProfile): RedemptionRow {
+  const { exit } = p.asset;
+  const settlement = exit.redemption.settlement;
+  const result = p.rating.categories.exit;
+  const checks: RedemptionRow["checks"] = {};
+  for (const id of REDEMPTION_CHECKS) {
+    const f = result.findings.find((x) => x.id === `exit.${id}`);
+    if (f) checks[id] = f.color;
+  }
+  return {
+    slug: p.asset.slug,
+    ticker: p.asset.ticker,
+    name: p.asset.name,
+    manager: p.entities.manager?.name ?? p.asset.manager,
+    assetClass: p.asset.assetClass,
+    assetClassLabel: ASSET_CLASSES[p.asset.assetClass].label,
+    aumUsd: p.stats.aumUsd ?? null,
+    exit,
+    settlementDays:
+      exit.redemption.available.value && settlement.status === "public" ? settlementDays(settlement.value) : null,
+    exitRating: result.rating,
+    checks,
+    reviewedAt: reviewDates(exit).sort().at(-1) ?? null,
+  };
+}
+
+export async function redemptionRows(): Promise<RedemptionRow[]> {
+  return (await getProfiles()).map(toRedemptionRow);
 }
 
 const RATINGS: Rating[] = ["green", "yellow", "red", "unverified", "not-assessed"];
