@@ -1,6 +1,6 @@
 {
   "asset": "acred",
-  "block": 26190152,
+  "block": 26657820,
   "chain": "ethereum",
   "contracts": {
     "0x17418038ecF73BA4026c4f428547BF099706F27B": {
@@ -370,7 +370,7 @@
         }
       ],
       "proxy": {
-        "implementation": "0x6246d141D4b7e0306663CfBf76a2a9f4e18BF9E0",
+        "implementation": "0x17f8735dcc157795EC2E2B3A0974AB5A0827ceBe",
         "type": "eip1967"
       },
       "role": "service",
@@ -1571,7 +1571,7 @@
     },
     "0x43b93eD4C13fDB342D17CcBcA67f1Cc765947845": {
       "controllers": [
-        "0xd69FefE5Df62373DCBdE3e1F9625Cf334a2Dae78"
+        "0x59c1eAcEc450c57Dcb9b8725d0F96635C2b676Ee"
       ],
       "kind": "contract",
       "name": "SecuritizeBridge"
@@ -1583,11 +1583,13 @@
       "kind": "safe",
       "modules": [],
       "owners": [
-        "0xDed99B7F82A3DdaDa95bC102F7D172e74d24A981",
-        "0xeCad2Ed2847E2b5474e95A74e84d9532F7cf66B1",
-        "0x52acD229E2550518400d3aF420B80cfA843A5e6d"
+        "0x2b8f4C75747A2BECe2F5DC397F7D32236111a255",
+        "0xfCB24d67ec1FCcdAD04d0CC96448d9dfbB4A8281",
+        "0x73550f2De33AC440e1BB6Ba0779035210D6f0637",
+        "0x0938e3F9947aB49769FBbD78B9a0fDFF8Ee17137",
+        "0x316A847AA20e24F2629a44eB33ABA8b17eC4Ccb9"
       ],
-      "threshold": 2
+      "threshold": 3
     },
     "0x7b021A22fe5a6CaEFD81623fF8fbE7e97B0e61eE": {
       "controllers": [
@@ -1662,9 +1664,6 @@
       "kind": "contract",
       "name": "IssuerMulticall"
     },
-    "0xd69FefE5Df62373DCBdE3e1F9625Cf334a2Dae78": {
-      "kind": "eoa"
-    },
     "0xf639f1EB33EE3c3d5D69649E017b607d6b4AB0fF": {
       "controllers": [
         "0x59c1eAcEc450c57Dcb9b8725d0F96635C2b676Ee"
@@ -1673,5 +1672,5 @@
       "name": "BulkOperator"
     }
   },
-  "timestamp": "2026-10-14T10:30:11Z"
+  "timestamp": "2026-12-18T14:26:11Z"
 }
