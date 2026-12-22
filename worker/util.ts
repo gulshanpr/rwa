@@ -4,7 +4,7 @@ import { getCatalog, type Catalog } from "@/lib/catalog";
 
 export const log = (job: string, msg: string) => console.error(`[${new Date().toISOString()}] ${job}: ${msg}`);
 
-// Re-read at most once a minute, so assets published in the admin reach the next job run.
+// Re-read at most once a minute, so a long-running worker picks up changed files.
 let catalogCache: { at: number; catalog: Promise<Catalog> } | undefined;
 export function catalog(): Promise<Catalog> {
   if (!catalogCache || Date.now() - catalogCache.at > 60_000) catalogCache = { at: Date.now(), catalog: getCatalog() };

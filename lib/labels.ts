@@ -17,15 +17,26 @@ export const TOKEN_STANDARD_LABELS: Record<Asset["tokenStandard"], string> = {
 };
 
 export const PRICE_MODEL_LABELS: Record<Asset["priceModel"], string> = {
-  "stable-nav": "Stable $1 NAV (yield paid as new tokens)",
-  "accumulating-nav": "Accumulating NAV",
-  market: "Market price",
+  "stable-nav": "Stays at $1, and pays yield as new tokens",
+  "accumulating-nav": "Its price rises as it earns",
+  market: "Whatever buyers pay for it",
 };
 
 export const WHO_CAN_REDEEM_LABELS: Record<Asset["exit"]["redemption"]["whoCanRedeem"]["value"], string> = {
   "all-holders": "Any holder",
-  "whitelisted-holders": "Whitelisted holders",
-  "issuer-approved": "Case-by-case, issuer approval",
+  "whitelisted-holders": "Approved holders only",
+  "issuer-approved": "Case by case, if the issuer approves",
+};
+
+/** What a contract is, for the class names a block explorer gives it. Names we aren't sure about show as they are. */
+export const CONTRACT_NAMES: Record<string, string> = {
+  SafeProxy: "Multisig wallet",
+  GnosisSafeProxy: "Multisig wallet",
+  WalletSimple: "Multisig wallet",
+  TransparentUpgradeableProxy: "Upgradeable contract",
+  InitializableImmutableAdminUpgradeabilityProxy: "Upgradeable contract",
+  LockReleaseTokenPool: "Bridge pool",
+  CErc20DelegatorKYC: "Lending market",
 };
 
 export const PROTOCOL_LABELS = { morpho: "Morpho", aave: "Aave", euler: "Euler" } as const;
@@ -45,9 +56,19 @@ export const FRESHNESS_LABELS: Record<Asset["freshnessClass"]["value"], string> 
   "real-estate": "Real estate",
 };
 
-export const ASSET_CLASSES: Record<AssetClass, { label: string; short: string; path: string }> = {
-  "us-treasuries": { label: "U.S. Treasuries", short: "Treasuries", path: "treasuries" },
-  "private-credit": { label: "Private credit", short: "Private credit", path: "private-credit" },
+export const ASSET_CLASSES: Record<AssetClass, { label: string; short: string; path: string; plain: string }> = {
+  "us-treasuries": {
+    label: "U.S. Treasuries",
+    short: "Treasuries",
+    path: "treasuries",
+    plain: "Funds that hold short-term US government debt and cash",
+  },
+  "private-credit": {
+    label: "Private credit",
+    short: "Private credit",
+    path: "private-credit",
+    plain: "Loans to companies, held directly or through funds",
+  },
 };
 
 export function assetClassFromPath(p: string): AssetClass | undefined {

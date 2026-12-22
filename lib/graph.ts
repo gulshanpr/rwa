@@ -1,9 +1,10 @@
-import type { AddressKind } from "@/components/data/address-chip";
-import { formatDuration } from "./format";
+import type { AddressKind } from "@/components/data/address";
+import { shortAddress } from "./format";
 import { addressLabel, type AssetProfile } from "./profile";
 import type { Chain } from "./schema/asset";
 import { holderLabel, POWER_LABELS, type PowerRow } from "./framework/permissions";
 import type { Tone } from "./framework/types";
+import { plural } from "./ui";
 
 export type GraphNode = {
   id: string;
@@ -57,9 +58,8 @@ export function buildControlGraph(profile: AssetProfile, chain: Chain) {
     let signers: string[] = [];
     if (holder?.kind === "safe") {
       signers = holder.owners;
-      detail = `Safe ${holder.threshold}/${holder.owners.length}${holder.modules.length ? ` · ${holder.modules.length} module(s)` : ""}`;
+      if (holder.modules.length) detail += ` with ${plural(holder.modules.length, "add-on")}`;
     }
-    if (holder?.kind === "timelock") detail = `Timelock · ${formatDuration(holder.minDelaySeconds)} delay`;
     nodes.set(key, {
       id: key,
       kind,
@@ -117,12 +117,12 @@ export function buildControlGraph(profile: AssetProfile, chain: Chain) {
   for (const [address, c] of Object.entries(d.contracts)) {
     if (c.role === "proxy-admin") continue;
     const key = id(address);
-    const proxy = c.proxy ? `${c.proxy.type.toUpperCase()} proxy` : "Not a proxy";
+    const proxy = c.proxy ? "Its code can be replaced" : "Its code is fixed";
     nodes.set(key, {
       id: key,
       kind: "contract",
       title: c.role === "token" ? `${profile.asset.ticker} token` : c.name,
-      subtitle: c.role === "token" ? `${c.name} · ${proxy}` : `Service · ${c.verified ? "verified" : "unverified"}`,
+      subtitle: c.role === "token" ? proxy : c.verified ? "Contract" : "Contract, code not published",
       address,
     });
     accounts.set(key, {
@@ -130,12 +130,11 @@ export function buildControlGraph(profile: AssetProfile, chain: Chain) {
       kind: "contract",
       label: c.role === "token" ? `${profile.asset.ticker} token (${c.name})` : c.name,
       detail: [
-        proxy,
-        c.proxy ? `impl ${c.proxy.implementation.slice(0, 6)}…${c.proxy.implementation.slice(-4)}` : null,
-        c.verified ? "verified" : "unverified",
-      ]
-        .filter(Boolean)
-        .join(" · "),
+        c.proxy
+          ? `Its code can be replaced (${c.proxy.type.toUpperCase()} proxy, now ${shortAddress(c.proxy.implementation)})`
+          : "Its code is fixed",
+        c.verified ? "source published" : "source not published",
+      ].join(", "),
       powers: [],
       signers: [],
     });

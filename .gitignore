@@ -47,3 +47,7 @@ next-env.d.ts
 
 # research notes
 research/
+.claude/
+skills-lock.json
+exports/
+docs/

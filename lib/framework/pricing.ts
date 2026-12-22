@@ -37,24 +37,26 @@ export function ratePricing(asset: Asset, live: Live | undefined, measured: Meas
       "none",
       "red",
       asset.priceModel === "stable-nav"
-        ? "There's no NAV feed, so markets can only assume the token is worth $1."
-        : "There's no onchain price or NAV.",
+        ? "No price is published onchain, so markets can only assume the token is worth $1."
+        : "No price is published onchain.",
     );
     return rateCategory("pricing", findings, context, "");
   }
 
   if (ref.type === "vault") {
-    add("live", "green", "The contract computes the NAV itself, so it can't go stale.", { source: ref.source });
+    add("live", "green", "The contract works out the price itself, so it can't go out of date.", {
+      source: ref.source,
+    });
     if (ref.writer === "eoa")
-      add("manual", "red", "A single key can write the NAV down or back up by hand.", { source: ref.source });
+      add("manual", "red", "A single key can write the price down or back up by hand.", { source: ref.source });
     else if (ref.writer === "issuer-multisig")
-      add("writer", "yellow", "The issuer's multisig can write the NAV down or back up.", { source: ref.source });
+      add("writer", "yellow", "The issuer's multisig can write the price down or back up.", { source: ref.source });
   } else {
     if (ref.writer === "eoa")
-      add("manual", "red", "A single key types in the onchain price (manual pricing).", { source: ref.source });
+      add("manual", "red", "A single key types in the onchain price by hand.", { source: ref.source });
     else if (ref.writer === "issuer-multisig")
       add("writer", "yellow", "The issuer's own multisig publishes the onchain price.", { source: ref.source });
-    else add("writer", "green", `Delivered by an oracle (${ref.provider}).`, { source: ref.source });
+    else add("writer", "green", "An oracle publishes the price, not the issuer.", { source: ref.source });
 
     if (ref.cadenceSeconds > PRICE_CADENCE_MAX[profile])
       add(
@@ -82,36 +84,44 @@ export function ratePricing(asset: Asset, live: Live | undefined, measured: Meas
       );
 
     const s = p.stalenessDetectable;
-    if (s.value) add("staleness", "green", "Consumers can tell how old the price is.", { source: s.source });
-    else add("staleness", "red", "Consumers can't tell from the feed when the price is stale.", { source: s.source });
+    if (s.value) add("staleness", "green", "Anyone using the price can tell how old it is.", { source: s.source });
+    else add("staleness", "red", "Nobody using the price can tell when it is out of date.", { source: s.source });
   }
 
   if (ref.dataOrigin === "issuer")
-    add("origin", "yellow", "The NAV comes from the issuer, with no independent check.", { source: ref.source });
-  else add("origin", "green", `The NAV comes from ${ORIGIN_TEXT[ref.dataOrigin]}.`, { source: ref.source });
+    add("origin", "yellow", "The price is the issuer's own number, with no independent check.", { source: ref.source });
+  else
+    add("origin", "green", `The price comes from ${ORIGIN_TEXT[ref.dataOrigin]}.`, {
+      source: ref.source,
+    });
 
   const loss = p.lossRecognition;
   if (loss.value === "delayed")
-    add("losses", "yellow", "Write-downs reach the onchain price later than they happen.", { source: loss.source });
+    add("losses", "yellow", "Losses reach the onchain price later than they happen.", { source: loss.source });
   else
     add(
       "losses",
       "green",
-      loss.value === "immediate" ? "Write-downs show up in the price at once." : "Write-downs show up at the next NAV.",
+      loss.value === "immediate" ? "Losses show up in the price at once." : "Losses show up at the next price update.",
       { source: loss.source },
     );
 
   if (hasMarket(measured)) {
     const d = p.secondaryDiscount;
     if (d?.status === "public" && d.value.maxPct > MAX_DISCOUNT_PCT)
-      add("discount", "yellow", `It has traded up to ${d.value.maxPct}% below NAV (${d.value.window}).`, {
+      add("discount", "yellow", `It has traded up to ${d.value.maxPct}% below what it is worth (${d.value.window}).`, {
         source: d.source,
       });
     else if (d?.status === "public")
-      add("discount", "green", `Its market price tracks NAV: at most ${d.value.maxPct}% below (${d.value.window}).`, {
-        source: d.source,
-      });
-    else add("discount", "yellow", "It trades onchain, but nobody tracks its market price against NAV.");
+      add(
+        "discount",
+        "green",
+        `It trades close to what it is worth: at most ${d.value.maxPct}% below (${d.value.window}).`,
+        {
+          source: d.source,
+        },
+      );
+    else add("discount", "yellow", "It trades onchain, but nobody tracks its market price against what it is worth.");
   }
 
   const fixed = live?.defiMarkets.filter((m) => m.oracle.type === "fixed" && m.collateralUsd > 0) ?? [];
@@ -119,13 +129,13 @@ export function ratePricing(asset: Asset, live: Live | undefined, measured: Meas
     add(
       "defi-fixed",
       "yellow",
-      `${fixed.length} lending market${fixed.length === 1 ? " prices" : "s price"} ${asset.ticker} at a fixed $1, with no NAV check.`,
+      `${fixed.length} lending market${fixed.length === 1 ? " prices" : "s price"} ${asset.ticker} at a fixed $1, whatever it is worth.`,
     );
 
   return rateCategory(
     "pricing",
     findings,
     context,
-    "NAV from an independent administrator, delivered by an oracle with staleness checks, and losses reflected promptly.",
+    "The price comes from an independent firm, shows its own age, and reflects losses promptly.",
   );
 }

@@ -1,20 +1,18 @@
 import type { MDXComponents } from "mdx/types";
 import Link from "next/link";
-import { Callout } from "@/components/docs/callout";
 import { ChangelogEntry } from "@/components/docs/changelog-entry";
 import { ExpandAll } from "@/components/docs/expand-all";
 import {
   Category,
-  Principle,
-  Principles,
-  RatingStates,
-  RiskGrid,
+  RatingMeanings,
   Rule,
   Rules,
   Severity,
-  StageStep,
+  StageRules,
   Step,
   Steps,
+  Word,
+  Words,
 } from "@/components/docs/methodology-parts";
 
 function text(node: React.ReactNode): string {
@@ -38,27 +36,25 @@ const components: MDXComponents = {
   h2: ({ children }) => <h2 id={slugify(children)}>{children}</h2>,
   h3: ({ children }) => <h3 id={slugify(children)}>{children}</h3>,
   a: ({ href = "", children }) =>
-    href.startsWith("/") || href.startsWith("#") ? (
+    href.startsWith("/") ? (
       <Link href={href}>{children}</Link>
     ) : (
       <a href={href} target="_blank" rel="noreferrer">
         {children}
       </a>
     ),
-  Callout,
   Category,
   ChangelogEntry,
   ExpandAll,
-  Principle,
-  Principles,
-  RatingStates,
-  RiskGrid,
+  RatingMeanings,
   Rule,
   Rules,
   Severity,
-  StageStep,
+  StageRules,
   Step,
   Steps,
+  Word,
+  Words,
 };
 
 export function useMDXComponents(): MDXComponents {

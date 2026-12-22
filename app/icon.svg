@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-  <polygon points="12,12 6.50,2.47 17.50,2.47" fill="#3b3bd9" fill-opacity="1" stroke="#ffffff" stroke-width="1"/>
-  <polygon points="12,12 17.50,2.47 23.00,12.00" fill="#3b3bd9" fill-opacity="0.75" stroke="#ffffff" stroke-width="1"/>
-  <polygon points="12,12 23.00,12.00 17.50,21.53" fill="#3b3bd9" fill-opacity="0.5" stroke="#ffffff" stroke-width="1"/>
-  <polygon points="12,12 17.50,21.53 6.50,21.53" fill="#3b3bd9" fill-opacity="0.85" stroke="#ffffff" stroke-width="1"/>
-  <polygon points="12,12 6.50,21.53 1.00,12.00" fill="#3b3bd9" fill-opacity="0.6" stroke="#ffffff" stroke-width="1"/>
-  <polygon points="12,12 1.00,12.00 6.50,2.47" fill="#3b3bd9" fill-opacity="0.35" stroke="#ffffff" stroke-width="1"/>
+  <rect width="24" height="24" rx="5" fill="#0f2b40"/>
+  <polygon points="12,12 7.50,4.21 16.50,4.21" fill="#ffffff" fill-opacity="1" stroke="#0f2b40" stroke-width="0.9"/>
+  <polygon points="12,12 16.50,4.21 21.00,12.00" fill="#ffffff" fill-opacity="0.75" stroke="#0f2b40" stroke-width="0.9"/>
+  <polygon points="12,12 21.00,12.00 16.50,19.79" fill="#ffffff" fill-opacity="0.5" stroke="#0f2b40" stroke-width="0.9"/>
+  <polygon points="12,12 16.50,19.79 7.50,19.79" fill="#ffffff" fill-opacity="0.85" stroke="#0f2b40" stroke-width="0.9"/>
+  <polygon points="12,12 7.50,19.79 3.00,12.00" fill="#ffffff" fill-opacity="0.6" stroke="#0f2b40" stroke-width="0.9"/>
+  <polygon points="12,12 3.00,12.00 7.50,4.21" fill="#ffffff" fill-opacity="0.35" stroke="#0f2b40" stroke-width="0.9"/>
 </svg>

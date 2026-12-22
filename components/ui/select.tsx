@@ -2,84 +2,102 @@
 
 import * as Popover from "@radix-ui/react-popover";
 import { Check, ChevronDown } from "lucide-react";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { cn } from "@/lib/ui";
-
-/** Classes that keep a popover on screen: at least as wide as its trigger, never wider or taller than the viewport allows. */
-export const POPOVER_BOUNDS =
-  "max-h-[min(20rem,var(--radix-popover-content-available-height))] max-w-[calc(100vw-2rem)] min-w-(--radix-popover-trigger-width)";
 
 /**
  * Single-choice dropdown. A native <select> opens as an OS menu laid over the control (on macOS it jumps to
  * line the current option up with the trigger), so this always opens below the trigger and stays on screen.
  */
-export function Select<T extends string | number>({
+export function Select<T extends string>({
   label,
   value,
   options,
   onChange,
+  className,
 }: {
-  /** Accessible name; the trigger shows the current option. */
   label: string;
   value: T;
   options: { value: T; label: string }[];
   onChange: (value: T) => void;
+  className?: string;
 }) {
   const [open, setOpen] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
+  const typed = useRef({ text: "", at: 0 });
+  const id = useId();
   const current = options.find((o) => o.value === value);
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
-    e.preventDefault();
     const items = [...e.currentTarget.querySelectorAll<HTMLButtonElement>("[role=option]")];
     const i = items.indexOf(document.activeElement as HTMLButtonElement);
-    items[(i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length]?.focus();
+    const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: items.length - 1 }[e.key];
+    if (to !== undefined) {
+      e.preventDefault();
+      items[(to + items.length) % items.length]?.focus();
+      return;
+    }
+    // Typing jumps to the option that starts with it, as in a native list.
+    if (e.key.length !== 1 || e.key === " " || e.metaKey || e.ctrlKey || e.altKey) return;
+    const now = e.timeStamp;
+    const text = (now - typed.current.at < 800 ? typed.current.text : "") + e.key.toLowerCase();
+    typed.current = { text, at: now };
+    items.find((el) => el.textContent?.toLowerCase().startsWith(text))?.focus();
   };
 
   return (
-    <Popover.Root open={open} onOpenChange={setOpen}>
-      <Popover.Trigger
-        aria-label={`${label}: ${current?.label ?? ""}`}
-        className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-control border border-line bg-surface px-2.5 text-small whitespace-nowrap text-fg-muted hover:border-line-strong hover:text-fg focus-visible:outline-2 focus-visible:outline-accent"
-      >
-        {current?.label}
-        <ChevronDown className="size-3.5" aria-hidden />
-      </Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Content
-          align="start"
-          sideOffset={6}
-          collisionPadding={16}
-          onOpenAutoFocus={(e) => {
-            e.preventDefault();
-            listRef.current?.querySelector<HTMLElement>("[aria-selected=true]")?.focus();
-          }}
-          className={cn(
-            "z-50 flex flex-col rounded-control border border-line bg-surface shadow-popover",
-            POPOVER_BOUNDS,
-          )}
+    <div className={cn("min-w-0", className)}>
+      <span id={`${id}-label`} className="mb-1 block text-small text-fg-muted">
+        {label}
+      </span>
+      <Popover.Root open={open} onOpenChange={setOpen}>
+        <Popover.Trigger
+          id={`${id}-trigger`}
+          aria-labelledby={`${id}-label ${id}-trigger`}
+          aria-haspopup="listbox"
+          className="flex h-10 w-full min-w-0 items-center justify-between gap-2 rounded-control border border-line-strong bg-page px-3 text-table hover:border-fg-subtle"
         >
-          <div ref={listRef} role="listbox" aria-label={label} onKeyDown={onKeyDown} className="overflow-y-auto p-1.5">
-            {options.map((o) => (
-              <button
-                key={o.value}
-                type="button"
-                role="option"
-                aria-selected={o.value === value}
-                onClick={() => {
-                  onChange(o.value);
-                  setOpen(false);
-                }}
-                className="flex w-full items-center justify-between gap-3 rounded px-2 py-1.5 text-left text-small text-fg hover:bg-subtle focus-visible:bg-subtle focus-visible:outline-none"
-              >
-                {o.label}
-                <Check className={cn("size-3.5 shrink-0 text-accent", o.value !== value && "invisible")} aria-hidden />
-              </button>
-            ))}
-          </div>
-        </Popover.Content>
-      </Popover.Portal>
-    </Popover.Root>
+          <span className="truncate">{current?.label}</span>
+          <ChevronDown className="size-4 shrink-0 text-fg-muted" aria-hidden />
+        </Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Content
+            align="start"
+            sideOffset={4}
+            collisionPadding={12}
+            onOpenAutoFocus={(e) => {
+              e.preventDefault();
+              listRef.current?.querySelector<HTMLElement>("[aria-selected=true]")?.focus();
+            }}
+            className="z-50 flex max-h-[min(22rem,var(--radix-popover-content-available-height))] max-w-[calc(100vw-1.5rem)] min-w-(--radix-popover-trigger-width) flex-col rounded-control border border-line-strong bg-page shadow-popover"
+          >
+            <div
+              ref={listRef}
+              role="listbox"
+              aria-labelledby={`${id}-label`}
+              onKeyDown={onKeyDown}
+              className="overflow-y-auto py-1"
+            >
+              {options.map((o) => (
+                <button
+                  key={o.value}
+                  type="button"
+                  role="option"
+                  aria-selected={o.value === value}
+                  onClick={() => {
+                    onChange(o.value);
+                    setOpen(false);
+                  }}
+                  className="flex min-h-10 w-full items-center justify-between gap-3 px-3 py-1.5 text-left text-table hover:bg-wash focus-visible:bg-accent-wash focus-visible:outline-none"
+                >
+                  {o.label}
+                  <Check className={cn("size-4 shrink-0 text-accent", o.value !== value && "invisible")} aria-hidden />
+                </button>
+              ))}
+            </div>
+          </Popover.Content>
+        </Popover.Portal>
+      </Popover.Root>
+    </div>
   );
 }

@@ -1,148 +1,213 @@
 @import "tailwindcss";
 
-@custom-variant expanded (&:where(html:not(.sidebar-collapsed) *));
+/* Arial with the proportions of Atkinson Hyperlegible Next, so text doesn't move when the font arrives. */
+@font-face {
+  font-family: "Atkinson Fallback";
+  src: local("Arial");
+  size-adjust: 98.8%;
+  ascent-override: 99.6%;
+  descent-override: 32%;
+  line-gap-override: 0%;
+}
 
 :root {
-  --sidebar-w: 15rem;
-  /* Pinned top bar height; AppShell measures the real value. This is the header alone, as on phones. */
-  --topbar-h: 4rem;
-  --bg: #f7f8fa;
-  --surface: #ffffff;
-  --surface-muted: #f2f4f7;
-  --border: #e4e7ec;
-  --border-strong: #d0d5dd;
-  --text: #101828;
-  --text-muted: #475467;
-  --text-subtle: #98a2b3;
+  /* Height of what stays pinned at the top. Phones pin nothing: the bar scrolls away. */
+  --topbar-h: 0px;
+  /* Where #anchors land: below the pinned bar, or below the section switcher on phones. */
+  --anchor-offset: 4.5rem;
 
-  --accent: #3b3bd9;
-  --accent-soft: #eef0ff;
+  --page: #ffffff;
+  --wash: #f3f6f8;
+  --wash-strong: #e8edf1;
+  --line: #dbe1e6;
+  --line-strong: #b4bfc8;
 
-  --risk-green: #12b76a;
-  --risk-green-soft: #ecfdf3;
-  --risk-yellow: #f79009;
-  --risk-yellow-soft: #fffaeb;
-  --risk-red: #f04438;
-  --risk-red-soft: #fef3f2;
-  --risk-grey: #98a2b3;
-  --risk-grey-soft: #f2f4f7;
+  --ink: #14202a;
+  --ink-muted: #465460;
+  --ink-subtle: #5d6b77;
 
-  /* Alert severities below high; critical and high use risk red and yellow. */
-  --severity-medium: #fac515;
-  --severity-low: #2e90fa;
+  /* Links, and the first data series. */
+  --blue: #0f5b9e;
+  --blue-wash: #e6f0f8;
+  /* The second data series. No chart has a third. */
+  --sky: #4798d0;
 
-  --up: #12b76a;
-  --down: #f04438;
+  --band: #0f2b40;
+  --band-muted: #c3d3df;
 
-  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.05);
-  --shadow-popover: 0 8px 24px rgba(16, 24, 40, 0.12);
+  /* Only ever for a rating, and always next to its shape or its word. */
+  --risk-green: #0e9273;
+  --risk-green-wash: #dcf0ea;
+  --risk-yellow: #b57200;
+  --risk-yellow-wash: #fcf1d8;
+  --risk-red: #b3202c;
+  --risk-red-wash: #f8dfde;
+  --risk-none: #7b8893;
 }
 
 @media (min-width: 48rem) {
   :root {
-    --topbar-h: 6.375rem;
+    --topbar-h: 3.75rem;
+    --anchor-offset: 5.25rem;
   }
 }
 
 @theme inline {
-  --color-page: var(--bg);
-  --color-surface: var(--surface);
-  --color-subtle: var(--surface-muted);
-  --color-line: var(--border);
-  --color-line-strong: var(--border-strong);
-  --color-fg: var(--text);
-  --color-fg-muted: var(--text-muted);
-  --color-fg-subtle: var(--text-subtle);
-  --color-accent: var(--accent);
-  --color-accent-soft: var(--accent-soft);
+  --color-page: var(--page);
+  --color-wash: var(--wash);
+  --color-wash-strong: var(--wash-strong);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--ink);
+  --color-fg-muted: var(--ink-muted);
+  --color-fg-subtle: var(--ink-subtle);
+  --color-accent: var(--blue);
+  --color-accent-wash: var(--blue-wash);
+  --color-series-1: var(--blue);
+  --color-series-2: var(--sky);
+  --color-band: var(--band);
+  --color-band-muted: var(--band-muted);
 
   --color-risk-green: var(--risk-green);
-  --color-risk-green-soft: var(--risk-green-soft);
+  --color-risk-green-wash: var(--risk-green-wash);
   --color-risk-yellow: var(--risk-yellow);
-  --color-risk-yellow-soft: var(--risk-yellow-soft);
+  --color-risk-yellow-wash: var(--risk-yellow-wash);
   --color-risk-red: var(--risk-red);
-  --color-risk-red-soft: var(--risk-red-soft);
-  --color-risk-grey: var(--risk-grey);
-  --color-risk-grey-soft: var(--risk-grey-soft);
-  --color-severity-medium: var(--severity-medium);
-  --color-severity-low: var(--severity-low);
-  --color-up: var(--up);
-  --color-down: var(--down);
+  --color-risk-red-wash: var(--risk-red-wash);
+  --color-risk-none: var(--risk-none);
 
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: var(--font-atkinson), "Atkinson Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-atkinson-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --text-display: 32px;
-  --text-display--line-height: 40px;
-  --text-display--font-weight: 600;
-  --text-stat: 28px;
-  --text-stat--line-height: 36px;
-  --text-stat--font-weight: 500;
-  --text-h2: 18px;
+  --text-h1: 32px;
+  --text-h1--line-height: 38px;
+  --text-h1--font-weight: 700;
+  --text-h1--letter-spacing: -0.01em;
+  /* The name of the section you are in, under the asset's own name. */
+  --text-title: 26px;
+  --text-title--line-height: 32px;
+  --text-title--font-weight: 700;
+  --text-title--letter-spacing: -0.005em;
+  --text-h2: 21px;
   --text-h2--line-height: 28px;
-  --text-h2--font-weight: 600;
-  --text-body: 14px;
-  --text-body--line-height: 20px;
-  --text-small: 13px;
-  --text-small--line-height: 18px;
-  --text-label: 12px;
-  --text-label--line-height: 16px;
-  --text-label--font-weight: 500;
-  --text-micro: 11px;
-  --text-micro--line-height: 14px;
-  --text-micro--font-weight: 500;
-  --text-micro--letter-spacing: 0.04em;
+  --text-h2--font-weight: 700;
+  --text-h3: 17px;
+  --text-h3--line-height: 24px;
+  --text-h3--font-weight: 700;
+  --text-body: 16px;
+  --text-body--line-height: 25px;
+  --text-table: 15px;
+  --text-table--line-height: 22px;
+  --text-small: 14px;
+  --text-small--line-height: 20px;
+  --text-caption: 13px;
+  --text-caption--line-height: 18px;
 
-  --radius-card: 6px;
   --radius-control: 4px;
-
-  --shadow-card: var(--shadow-card);
-  --shadow-popover: var(--shadow-popover);
+  --shadow-popover: 0 6px 20px rgb(15 43 64 / 0.18);
 }
 
-html,
-body {
-  background: var(--bg);
-  color: var(--text);
+html {
+  scroll-padding-top: var(--anchor-offset);
+}
+
+/* Asset pages pin a section menu below the top bar until there is room for it on the side. */
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  html:has([data-section-switcher]) {
+    --anchor-offset: 7.75rem;
+  }
 }
 
 body {
+  background: var(--page);
+  color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: 16px;
+  line-height: 25px;
+  /* No single words left over on a last line. */
+  text-wrap: pretty;
 }
 
-.tnum {
-  font-feature-settings: "tnum";
-  font-variant-numeric: tabular-nums;
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 
-/* MDX content for methodology and changelog pages */
+/*
+ * Something wide scrolls inside itself. A shadow at an edge says there is more that way: the page-colored
+ * covers scroll with the content and hide it once that end is reached. Positioned, so that text for screen
+ * readers inside is clipped too instead of widening the page.
+ */
+@utility scroll-x {
+  position: relative;
+  overflow-x: auto;
+  background:
+    linear-gradient(to right, var(--page) 40%, transparent) 0 0 / 2.5rem 100% no-repeat local,
+    linear-gradient(to left, var(--page) 40%, transparent) 100% 0 / 2.5rem 100% no-repeat local,
+    linear-gradient(to right, rgb(20 32 42 / 0.18), transparent) 0 0 / 0.75rem 100% no-repeat scroll,
+    linear-gradient(to left, rgb(20 32 42 / 0.18), transparent) 100% 0 / 0.75rem 100% no-repeat scroll;
+}
+
+@layer components {
+  .link {
+    color: var(--blue);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .link:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  /* A row or heading that is one big link: only the name inside it is underlined, and only on hover. */
+  .quiet-link {
+    color: inherit;
+    text-decoration-line: none;
+  }
+  .quiet-link:hover,
+  a:hover > .quiet-link {
+    text-decoration-line: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+
+  /* Lines digits up in columns and on axes. Running text keeps its own spacing. */
+  .nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Long-form pages: How we rate, Changelog */
 .prose {
-  max-width: 720px;
-  color: var(--text);
-  font-size: 15px;
-  line-height: 26px;
+  max-width: 44rem;
 }
 .prose h1 {
   font-size: 32px;
-  line-height: 40px;
-  font-weight: 600;
+  line-height: 38px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   margin: 0 0 12px;
 }
-.prose h2 {
-  font-size: 20px;
+/* The sentence or two that open the page. */
+.prose h1 + p {
+  font-size: 18px;
   line-height: 28px;
-  font-weight: 600;
-  margin: 40px 0 12px;
-  scroll-margin-top: calc(var(--topbar-h) + 1.5rem);
+  color: var(--ink-muted);
+}
+.prose h2 {
+  font-size: 21px;
+  line-height: 28px;
+  font-weight: 700;
+  margin: 48px 0 12px;
+  padding-top: 12px;
+  border-top: 2px solid var(--ink);
 }
 .prose h3 {
-  font-size: 16px;
+  font-size: 17px;
   line-height: 24px;
-  font-weight: 600;
-  margin: 28px 0 8px;
-  scroll-margin-top: calc(var(--topbar-h) + 1.5rem);
+  font-weight: 700;
+  margin: 28px 0 6px;
 }
 .prose p,
 .prose ul,
@@ -160,56 +225,58 @@ body {
   padding-left: 22px;
 }
 .prose li {
-  margin: 4px 0;
+  margin: 6px 0;
+}
+.prose li::marker {
+  color: var(--ink-subtle);
 }
 .prose a {
-  color: var(--accent);
+  color: var(--blue);
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.prose a:hover {
+  text-decoration-thickness: 2px;
 }
 .prose code {
   font-family: var(--font-mono);
-  font-size: 13px;
-  background: var(--surface-muted);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 1px 5px;
+  font-size: 14px;
+  background: var(--wash);
+  border-radius: 3px;
+  padding: 1px 4px;
 }
 .prose strong {
-  font-weight: 600;
+  font-weight: 700;
 }
 .prose blockquote {
-  border-left: 3px solid var(--border-strong);
-  padding-left: 14px;
-  color: var(--text-muted);
+  padding-left: 22px;
+  color: var(--ink-muted);
 }
 .prose table {
   width: 100%;
-  font-size: 13px;
-  line-height: 18px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  border-collapse: separate;
-  border-spacing: 0;
-  overflow: hidden;
+  font-size: 15px;
+  line-height: 22px;
+  border-collapse: collapse;
 }
 .prose th {
-  background: var(--surface-muted);
   text-align: left;
-  font-weight: 500;
-  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  color: var(--ink-muted);
+  border-bottom: 1px solid var(--line-strong);
+}
+.prose td {
+  border-bottom: 1px solid var(--line);
 }
 .prose th,
 .prose td {
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--border);
+  padding: 9px 16px 9px 0;
   vertical-align: top;
 }
-.prose tr:last-child td {
-  border-bottom: 0;
-}
 /* On phones, wide tables scroll inside their own box instead of widening the page. */
-@media (max-width: 767px) {
+@media (max-width: 47.99rem) {
   .prose table {
     display: block;
     overflow-x: auto;
@@ -217,15 +284,27 @@ body {
   .prose code {
     overflow-wrap: anywhere;
   }
+  .prose td code {
+    overflow-wrap: normal;
+  }
 }
 
-/* React Flow theming */
+/* The contract map */
 .react-flow {
   --xy-background-color: transparent;
-  --xy-edge-label-background-color: var(--surface);
-  --xy-edge-label-color: var(--text-muted);
-  --xy-controls-button-background-color: var(--surface);
-  --xy-controls-button-background-color-hover: var(--surface-muted);
-  --xy-controls-button-color: var(--text-muted);
-  --xy-controls-button-border-color: var(--border);
+  --xy-edge-label-background-color: var(--page);
+  --xy-edge-label-color: var(--ink-muted);
+  --xy-controls-button-background-color: var(--page);
+  --xy-controls-button-background-color-hover: var(--wash);
+  --xy-controls-button-color: var(--ink-muted);
+  --xy-controls-button-border-color: var(--line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

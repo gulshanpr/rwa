@@ -7,18 +7,22 @@ import posthog from "posthog-js";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { AssetLogo } from "@/components/asset/asset-logo";
 import { formatUsd, shortAddress } from "@/lib/format";
+import { goToHash } from "@/lib/go-to-hash";
 import type { SearchAsset, SearchIndex } from "@/lib/profile";
 
 const PAGES = [
-  { title: "Risk screener", href: "/screener", terms: "screener assets table filter compare" },
+  { title: "All assets", href: "/", terms: "home assets ratings risk table" },
+  { title: "Compare assets", href: "/screener", terms: "compare screener table filter numbers" },
   { title: "Alerts", href: "/alerts", terms: "alerts feed changes upgrades" },
-  { title: "Methodology", href: "/methodology", terms: "methodology scoring rules framework stages" },
+  { title: "How we rate", href: "/methodology", terms: "methodology scoring rules framework stages" },
   { title: "Changelog", href: "/changelog", terms: "changelog updates history" },
 ];
 
 /** Addresses shown for a word search; a pasted address gets more room. */
 const ADDRESS_LIMIT = 6;
 const HEX_LIMIT = 20;
+/** What people who know these contracts call them, and what we call them. */
+const ALSO_CALLED: Record<string, string> = { eoa: "single key", safe: "multisig" };
 
 type Result =
   | { kind: "asset"; id: string; href: string; asset: SearchAsset }
@@ -84,7 +88,7 @@ function search(index: SearchIndex, raw: string): { groups: { heading: string; i
             : 1
           : 0
         : q.length >= 2
-          ? Math.max(own ? scoreText(own, q) : 0, scoreText(role, q))
+          ? Math.max(own ? scoreText(own, q) : 0, scoreText(role, ALSO_CALLED[q] ?? q))
           : 0;
       return { address, label, role, asset, score };
     })
@@ -152,7 +156,9 @@ export function CommandSearch({ items }: { items: SearchIndex }) {
     posthog.capture("command_search_result_selected", { result_type: resultType, query: query.trim() });
     setOpen(false);
     setQuery("");
-    router.push(href);
+    const { pathname, hash } = new URL(href, window.location.href);
+    if (hash && pathname === window.location.pathname) goToHash(hash);
+    else router.push(href);
   };
 
   return (
@@ -160,18 +166,15 @@ export function CommandSearch({ items }: { items: SearchIndex }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label="Search"
-        className="flex h-9 w-full max-w-md items-center gap-2 rounded-control border border-line bg-page px-3 text-body text-fg-subtle transition-colors hover:border-line-strong hover:text-fg-muted"
+        aria-keyshortcuts="Meta+K Control+K /"
+        className="flex h-9 w-full max-w-60 min-w-0 items-center gap-2 rounded-control bg-white px-3 text-table text-fg-muted hover:text-fg"
       >
         <Search className="size-4 shrink-0" aria-hidden />
         <span className="flex-1 truncate text-left">
-          <span className="sm:hidden">Search</span>
-          <span className="hidden sm:inline">Search assets or addresses</span>
+          Search<span className="sr-only"> assets or addresses</span>
         </span>
         {mac !== null && (
-          <kbd className="hidden rounded border border-line bg-surface px-1.5 font-sans text-label text-fg-muted sm:inline">
-            {mac ? "⌘K" : "Ctrl K"}
-          </kbd>
+          <kbd className="hidden font-sans text-caption text-fg-subtle lg:inline">{mac ? "⌘K" : "Ctrl K"}</kbd>
         )}
       </button>
 
@@ -182,27 +185,27 @@ export function CommandSearch({ items }: { items: SearchIndex }) {
         shouldFilter={false}
         value={active}
         onValueChange={setSelected}
-        overlayClassName="fixed inset-0 z-50 bg-black/30 backdrop-blur-[1px]"
-        contentClassName="fixed top-3 left-1/2 z-50 w-[calc(100vw-1.5rem)] max-w-[600px] -translate-x-1/2 overflow-hidden rounded-card border border-line bg-surface shadow-popover sm:top-[12vh]"
+        overlayClassName="fixed inset-0 z-50 bg-band/50"
+        contentClassName="fixed top-3 left-1/2 z-50 w-[calc(100vw-1.5rem)] max-w-[620px] -translate-x-1/2 overflow-hidden rounded-control bg-page shadow-popover sm:top-[12vh]"
       >
-        <div className="flex items-center gap-2.5 border-b border-line px-4">
-          <Search className="size-4 shrink-0 text-fg-subtle" aria-hidden />
+        <div className="flex items-center gap-2.5 border-b border-line-strong px-4">
+          <Search className="size-4 shrink-0 text-fg-muted" aria-hidden />
           <Command.Input
             autoFocus
             value={query}
             onValueChange={setQuery}
             placeholder="Ticker, issuer, or paste an address"
-            className="h-12 min-w-0 flex-1 bg-transparent text-body text-fg outline-none placeholder:text-fg-subtle"
+            className="h-13 min-w-0 flex-1 bg-transparent text-body outline-none placeholder:text-fg-muted"
           />
-          <kbd className="hidden rounded border border-line px-1.5 font-sans text-label text-fg-subtle sm:inline">
-            esc
-          </kbd>
+          <button type="button" onClick={() => changeOpen(false)} className="link shrink-0 text-small">
+            Close
+          </button>
         </div>
         <Command.List className="max-h-[min(60vh,440px)] overflow-y-auto overscroll-contain p-1.5">
-          <Command.Empty className="px-3 py-8 text-center text-small text-fg-muted">
+          <Command.Empty className="px-3 py-8 text-center text-table text-fg-muted">
             No results for “{query.trim()}”.
             {query.trim().toLowerCase().startsWith("0x") && (
-              <span className="mt-1 block text-label text-fg-subtle">
+              <span className="mt-1 block text-small">
                 Only addresses that belong to a tracked asset are searchable.
               </span>
             )}
@@ -211,42 +214,42 @@ export function CommandSearch({ items }: { items: SearchIndex }) {
             <Command.Group
               key={g.heading}
               heading={g.heading}
-              className="[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pt-2.5 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-micro [&_[cmdk-group-heading]]:text-fg-subtle [&_[cmdk-group-heading]]:uppercase"
+              className="[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-small [&_[cmdk-group-heading]]:text-fg-muted"
             >
               {g.items.map((r) => (
                 <Command.Item
                   key={r.id}
                   value={r.id}
                   onSelect={() => go(r.href, r.kind)}
-                  className="group flex cursor-pointer items-center gap-3 rounded-control px-2.5 py-2 data-[selected=true]:bg-accent-soft"
+                  className="group flex cursor-pointer items-center gap-3 rounded-control px-2.5 py-2 data-[selected=true]:bg-accent-wash"
                 >
                   {r.kind === "asset" ? (
                     <>
                       <AssetLogo slug={r.asset.slug} ticker={r.asset.ticker} size={22} />
-                      <p className="min-w-0 flex-1 truncate text-body">
-                        <span className="font-medium text-fg">{r.asset.ticker}</span>
+                      <p className="min-w-0 flex-1 truncate">
+                        <span className="font-bold">{r.asset.ticker}</span>
                         <span className="ml-2 text-small text-fg-muted">{r.asset.name}</span>
                       </p>
                       {r.asset.aumUsd !== null && (
-                        <span className="tnum shrink-0 text-small text-fg-subtle">{formatUsd(r.asset.aumUsd)}</span>
+                        <span className="nums shrink-0 text-small text-fg-muted">{formatUsd(r.asset.aumUsd)}</span>
                       )}
                     </>
                   ) : r.kind === "address" ? (
                     <>
-                      <span className="flex size-[22px] shrink-0 items-center justify-center rounded-full bg-subtle">
+                      <span className="flex size-[22px] shrink-0 items-center justify-center rounded-full bg-wash-strong">
                         <KeyRound className="size-3 text-fg-muted" aria-hidden />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-body text-fg">{r.title}</p>
-                        <p className="truncate font-mono text-label text-fg-muted">{r.detail}</p>
+                        <p className="truncate">{r.title}</p>
+                        <p className="truncate text-small text-fg-muted">{r.detail}</p>
                       </div>
                     </>
                   ) : (
                     <>
-                      <span className="flex size-[22px] shrink-0 items-center justify-center rounded-full bg-subtle">
+                      <span className="flex size-[22px] shrink-0 items-center justify-center rounded-full bg-wash-strong">
                         <FileText className="size-3 text-fg-muted" aria-hidden />
                       </span>
-                      <p className="min-w-0 flex-1 truncate text-body text-fg">{r.title}</p>
+                      <p className="min-w-0 flex-1 truncate">{r.title}</p>
                     </>
                   )}
                   <CornerDownLeft
@@ -258,7 +261,7 @@ export function CommandSearch({ items }: { items: SearchIndex }) {
             </Command.Group>
           ))}
           {more > 0 && (
-            <p className="px-2.5 pt-1 pb-2 text-label text-fg-subtle">
+            <p className="px-2.5 pt-1 pb-2 text-small text-fg-muted">
               {more} more addresses match. Type more to narrow it down.
             </p>
           )}

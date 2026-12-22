@@ -46,8 +46,8 @@ Two kinds of data, handled differently:
 | Schemas | `zod` | Validates YAML and API responses; types generated from schemas |
 | Web | Next.js (App Router) + React Server Components | ISR for fast static pages with fresh data |
 | UI | Tailwind CSS + shadcn/ui (Radix) | Professional look, accessible primitives |
-| Tables | TanStack Table | Sorting, filtering, column visibility |
-| Charts | Apache ECharts (`echarts-for-react`) | Stacked areas with zoom slider, like rwa.xyz |
+| Tables | Plain HTML tables | Few rows; sorting and filtering are in `lib/compare.ts` |
+| Charts | Own SVG and HTML components (`components/charts/`) | Drawn on the server, nothing to load |
 | Permission graph | React Flow (`@xyflow/react`) | Node graph of token → role → holder → signers |
 | Database | Postgres (Neon free tier) + Drizzle ORM | Typed queries, easy migrations |
 | Worker hosting | Railway or Fly.io (small instance) | Long-running watcher |
@@ -83,11 +83,12 @@ rwabeat/
 │   │   │   ├── learn/[[...slug]]/page.tsx        # MDX glossary
 │   │   │   └── api/                            # JSON/CSV export, RSS
 │   │   ├── components/
-│   │   │   ├── layout/        # Sidebar, Topbar, Breadcrumb, CommandSearch
-│   │   │   ├── risk/          # Rosette, RiskDot, RiskList, CategoryCard, StageCard
-│   │   │   ├── data/          # StatCard, DataTable, KeyFactsCard, SourceLink
-│   │   │   ├── charts/        # AreaChart, DonutChart, Sparkline
-│   │   │   └── permissions/   # PermissionGraph, RoleTable, AddressChip
+│   │   │   ├── layout/        # TopBar, Footer, CommandSearch
+│   │   │   ├── asset/         # SectionNav, AssetSwitcher, ReportCard
+│   │   │   ├── risk/          # Mark, RiskMatrix, Findings, Stages
+│   │   │   ├── data/          # Facts, KeyNumbers, Address, SourceLink
+│   │   │   ├── charts/        # TimeSeries, BarList, Gauge, Ladder, SellBars, Sparkline
+│   │   │   └── permissions/   # PowerMatrix, ContractMap
 │   │   └── content/           # methodology + learn MDX
 │   └── worker/                # Live data jobs + event watcher + alert publisher
 │       ├── src/jobs/          # prices, oracles, morpho, aave, defillama, edgar, gleif
@@ -426,8 +427,8 @@ Every alert also triggers a re-run of discovery for that asset, so the risk page
 
 ### 9.1 Rendering
 - Asset, class, and methodology pages: **static generation with ISR** (`revalidate: 3600`); curated + discovered data is bundled at build time from Git.
-- Live widgets (oracle age, DeFi exposure, alerts): server components that read Postgres with `revalidate: 300`.
-- Screener: server-rendered initial table + client-side TanStack filtering. 20–100 rows, so no pagination needed.
+- Live widgets (oracle age, DeFi exposure, alerts): server components with `revalidate: 300`. They read Postgres through one cache shared by all pages (`lib/site-live.ts`), at most an hour old.
+- Compare (`/screener`): server-rendered initial table, filtered and sorted in the browser. 20–100 rows, so no pagination needed.
 
 ### 9.2 Public JSON/CSV (v1 read-only)
 - `GET /api/assets` — list with category ratings, stage and key metrics

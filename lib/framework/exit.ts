@@ -29,6 +29,12 @@ function settlementDays(settlement: string): number {
   return Number(settlement.replace("T+", ""));
 }
 
+/** "T+0" is the same day; anything else counts business days. */
+const cashIn = (days: number) =>
+  days === 0
+    ? "Redemptions pay out the same day"
+    : `Redemptions pay out after ${days} business day${days === 1 ? "" : "s"}`;
+
 export function exitLiquidity(asset: Asset, measured: Measured | undefined): ExitLiquidity {
   const dexUsd = Math.max(
     0,
@@ -73,28 +79,31 @@ export function rateExit(asset: Asset, measured: Measured | undefined): Category
     if (r.whoCanRedeem.value === "all-holders")
       add("who", "green", "Any holder can redeem.", { source: r.whoCanRedeem.source });
     else if (r.whoCanRedeem.value === "whitelisted-holders")
-      add("who", "yellow", "Only allowlisted holders can redeem.", { source: r.whoCanRedeem.source });
+      add("who", "yellow", "Only approved holders can redeem.", { source: r.whoCanRedeem.source });
     else add("who", "yellow", "Each redemption needs the issuer's approval.", { source: r.whoCanRedeem.source });
 
     const s = r.settlement;
     if (s.status !== "public")
-      add("settlement", "unknown", "The redemption settlement time isn't public.", { worstCase: "red" });
+      add("settlement", "unknown", "How long redemptions take to pay out isn't public.", { worstCase: "red" });
     else {
       const days = settlementDays(s.value);
       if (days > MAX_SETTLEMENT_DAYS)
-        add("settlement", "red", `Redemption takes ${s.value}, more than a week.`, { source: s.source });
-      else if (days > 1) add("settlement", "yellow", `Redemption settles at ${s.value}.`, { source: s.source });
-      else add("settlement", "green", `Redemption settles at ${s.value}.`, { source: s.source });
+        add("settlement", "red", `${cashIn(days)}, more than a week.`, { source: s.source });
+      else if (days > 1) add("settlement", "yellow", `${cashIn(days)}.`, { source: s.source });
+      else add("settlement", "green", `${cashIn(days)}.`, { source: s.source });
     }
 
     const dealing = x.dealing.value;
     if (dealing === "monthly" || dealing === "quarterly")
-      add("dealing", "red", `Redemptions are only processed ${dealing}.`, { source: x.dealing.source });
+      add("dealing", "red", `Redemptions only happen once a ${dealing === "monthly" ? "month" : "quarter"}.`, {
+        source: x.dealing.source,
+      });
     else if (dealing === "weekly")
-      add("dealing", "yellow", "Redemptions are only processed weekly.", { source: x.dealing.source });
+      add("dealing", "yellow", "Redemptions only happen once a week.", { source: x.dealing.source });
 
     const notice = x.noticeDays;
-    if (notice.status !== "public") add("notice", "unknown", "Any notice period isn't public.", { worstCase: "red" });
+    if (notice.status !== "public")
+      add("notice", "unknown", "Whether you have to give notice isn't public.", { worstCase: "red" });
     else if (notice.value > MAX_NOTICE_DAYS)
       add("notice", "red", `Redeeming needs ${notice.value} days' notice.`, { source: notice.source });
     else if (notice.value > 0)
@@ -103,20 +112,23 @@ export function rateExit(asset: Asset, measured: Measured | undefined): Category
       });
 
     const lockup = x.lockupDays;
-    if (lockup.status !== "public") add("lockup", "unknown", "Any lock-up isn't public.", { worstCase: "red" });
+    if (lockup.status !== "public")
+      add("lockup", "unknown", "Whether new money gets locked in isn't public.", { worstCase: "red" });
     else if (lockup.value > 0)
-      add("lockup", "red", `New money is locked up for ${lockup.value} days.`, { source: lockup.source });
+      add("lockup", "red", `New money is locked in for ${lockup.value} days.`, { source: lockup.source });
 
     const gates = r.gatesOrSuspension;
     if (gates.status !== "public")
       add("gates", "unknown", "The terms for suspending redemptions aren't public.", { worstCase: "red" });
     else if (gates.value === "issuer-discretion")
-      add("gates", "red", "The issuer can suspend redemptions at its discretion.", { source: gates.source });
+      add("gates", "red", "The issuer can suspend redemptions whenever it decides to.", { source: gates.source });
     else
       add(
         "gates",
         "green",
-        gates.value === "none" ? "No redemption gates." : "Suspension is limited to stated cases.",
+        gates.value === "none"
+          ? "Redemptions can't be suspended."
+          : "Redemptions can only be suspended in stated cases.",
         { source: gates.source },
       );
 
@@ -124,15 +136,22 @@ export function rateExit(asset: Asset, measured: Measured | undefined): Category
     if (cap.status === "public" && cap.value !== null)
       add("cap", "yellow", `Redemptions are capped at ${formatUsd(cap.value)} a day.`, { source: cap.source });
     else if (cap.status !== "public")
-      add("cap", "unknown", "Any daily redemption cap isn't public.", { worstCase: "yellow" });
+      add("cap", "unknown", "Whether there is a daily limit on redemptions isn't public.", { worstCase: "yellow" });
   }
 
   const liq = x.liquidators.value;
   if (liq === "anyone")
-    add("liquidators", "green", "Any liquidator can hold the token.", { source: x.liquidators.source });
+    add("liquidators", "green", "Any lender can take the token over when a loan goes bad.", {
+      source: x.liquidators.source,
+    });
   else if (liq === "allowlisted")
-    add("liquidators", "yellow", "Only allowlisted liquidators can hold the token.", { source: x.liquidators.source });
-  else add("liquidators", "red", "Liquidators can't legally hold the token.", { source: x.liquidators.source });
+    add("liquidators", "yellow", "Only approved lenders can take the token over when a loan goes bad.", {
+      source: x.liquidators.source,
+    });
+  else
+    add("liquidators", "red", "Lenders can't legally take the token over when a loan goes bad.", {
+      source: x.liquidators.source,
+    });
 
   const instant = liquidity.instantUsd ?? 0;
   if (Math.max(liquidity.dexUsd, instant) >= REAL_LIQUIDITY_USD)
@@ -140,7 +159,7 @@ export function rateExit(asset: Asset, measured: Measured | undefined): Category
       "liquidity",
       "green",
       liquidity.dexUsd >= REAL_LIQUIDITY_USD
-        ? `A ${formatUsd(liquidity.dexUsd)} sell clears onchain within ${MAX_SLIPPAGE_PCT}% of NAV.`
+        ? `Exchanges can take a ${formatUsd(liquidity.dexUsd)} sale within ${MAX_SLIPPAGE_PCT}% of what it is worth.`
         : `Instant redemption can pay out ${formatUsd(instant)} today.`,
     );
   else if (liquidity.instantUnknown)
@@ -151,9 +170,13 @@ export function rateExit(asset: Asset, measured: Measured | undefined): Category
     add(
       "liquidity",
       "yellow",
-      `Instant liquidity is thin: ${liquidity.dexUsd > 0 ? `${formatUsd(liquidity.dexUsd)} on DEXs` : instant > 0 ? `${formatUsd(instant)} instant redemption` : "DEX sells lose more than 1% even at $1M"}.`,
+      liquidity.dexUsd > 0
+        ? `Exchanges can only take about ${formatUsd(liquidity.dexUsd)} at once.`
+        : instant > 0
+          ? `Only ${formatUsd(instant)} can be redeemed at once.`
+          : "Selling even $1M on exchanges loses more than 1%.",
     );
-  else add("liquidity", "yellow", "No instant or secondary liquidity: every exit goes through issuer redemption.");
+  else add("liquidity", "yellow", "The issuer is the only way out: no instant redemption, and no market to sell on.");
 
   if (x.minimumUsd.status === "public" && x.minimumUsd.value > 0)
     context.push(`Minimum redemption ${formatUsd(x.minimumUsd.value)}.`);
@@ -172,6 +195,6 @@ export function rateExit(asset: Asset, measured: Measured | undefined): Category
     "exit",
     findings,
     context,
-    "Fast redemption with no discretionary gates, real instant liquidity, and liquidators can hold the token.",
+    "Redemptions are quick and can't be stopped on a whim, large amounts can leave at once, and lenders can take the token over.",
   );
 }

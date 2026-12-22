@@ -1,5 +1,3 @@
-import { DocsLayout } from "@/components/docs/docs-layout";
-
 export default function Layout({ children }: LayoutProps<"/changelog">) {
-  return <DocsLayout>{children}</DocsLayout>;
+  return <article className="prose max-w-none! pt-8 md:pt-10">{children}</article>;
 }

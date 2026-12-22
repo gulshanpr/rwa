@@ -11,12 +11,15 @@ bun run dev
 
 The site runs from the files in `data/` and `discovered/`. Set `DATABASE_URL` to add live data and alerts; see `.env.example`.
 
+Without a database, `bun run dev` fills in sample values, prices, lending markets and alerts, and every page says so. If the database is set but down, use `SAMPLE_DATA=1 bun run dev`. `SAMPLE_DATA=0` shows the site as it looks with no live data. A production build never uses sample data unless you ask for it.
+
 ## Layout
 
 | Path | What |
 | --- | --- |
 | `app/`, `components/` | Next.js site |
 | `lib/framework/` | Rating rules |
+| `lib/sample/` | Made-up live data, for working without a database |
 | `data/assets/`, `data/entities/` | Curated, sourced facts (YAML) |
 | `discovered/` | On-chain permissions, written by `discovery/` |
 | `data/measured/` | Top holders and DEX sell quotes |
@@ -40,7 +43,7 @@ bun rwa import|export|check   # sync files <-> Postgres
 
 Worker jobs: `watcher` (1 min), `oracles` (15 min), `supply`, `morpho`, `aave` (hourly), `aum` (6 h), `edgar` (daily), `gleif` (weekly).
 
-`next build` reads the catalog from the files even when `DATABASE_URL` is set, so a deploy is reproducible from its commit (override with `CATALOG_SOURCE=db`). PGlite serves one connection at a time, so build locally without `DATABASE_URL`.
+The site and the worker read the catalog from the files even when `DATABASE_URL` is set, so a catalog edit made in Postgres shows after `bun rwa export` and a deploy (override with `CATALOG_SOURCE=db`). Live data and alerts come from Postgres through a cache all pages share, at most an hour old. Both keep Neon's monthly transfer low. PGlite serves one connection at a time, so build locally without `DATABASE_URL`.
 
 ## Adding an asset
 
@@ -53,4 +56,5 @@ Worker jobs: `watcher` (1 min), `oracles` (15 min), `supply`, `morpho`, `aave` (
 
 - [framework.md](docs/framework.md) is the framework, and [FRAMEWORK_SPEC.md](docs/FRAMEWORK_SPEC.md) gives its exact rules.
 - [SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md) covers the data pipeline and how Postgres and the files stay in sync.
+- [DESIGN.md](docs/DESIGN.md) says how the site looks, reads and behaves, and why.
 - [PRD.md](docs/PRD.md) and [TECH_SPEC.md](docs/TECH_SPEC.md) hold the product and technical specs.

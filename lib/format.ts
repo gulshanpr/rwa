@@ -7,8 +7,10 @@ export function formatUsd(n: number): string {
   return `$${n.toFixed(2)}`;
 }
 
+/** Every digit, with cents only when there are any: "$100,000", "$1.14". */
 export function formatUsdFull(n: number): string {
-  return n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 });
+  const digits = Number.isInteger(n) ? 0 : 2;
+  return `$${n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
 }
 
 export function formatNumber(n: number): string {
@@ -18,6 +20,9 @@ export function formatNumber(n: number): string {
 export function formatPct(ratio: number, digits = 1): string {
   return `${(ratio * 100).toFixed(digits).replace(/\.0+$/, "")}%`;
 }
+
+/** How much of a sale is lost, in percent. Quotes are rounded: at "100" there was still something left. */
+export const formatLoss = (pct: number): string => (pct >= 100 ? ">99.99%" : `${pct}%`);
 
 export function shortAddress(address: string): string {
   return `${address.slice(0, 6)}…${address.slice(-4)}`;
