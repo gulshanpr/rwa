@@ -4,13 +4,15 @@ import type { DiscoverySnapshot } from "./data";
 import { loadMeasured } from "./data";
 import { rateAsset, type FrameworkRating, type Tone } from "./framework";
 import { analyzePowers, holderLabel, isSingleKey, lookupHolder, type PowerRow } from "./framework/permissions";
+import { endingAt, type AssetHistory } from "./history";
+import { ASSET_CLASSES } from "./labels";
 import { oracleAge, type OracleAge } from "./oracle";
 import type { Asset } from "./schema/asset";
 import type { Power } from "./schema/discovered";
 import type { Entity } from "./schema/entity";
 import type { Alert, Live } from "./schema/live";
 import type { Measured } from "./schema/measured";
-import { getSiteAlerts, getSiteLive } from "./site-live";
+import { getSiteAlerts, getSiteHistory, getSiteLive } from "./site-live";
 
 export { ASSET_CLASSES } from "./labels";
 
@@ -21,16 +23,23 @@ export interface Flag {
   color: Tone;
 }
 
+/** Undefined means the number isn't known, for instance without live data. It never means zero. */
 export interface AssetStats {
   aumUsd?: number;
   aumDelta30d?: number;
+  priceUsd?: number;
   adminRoles: number;
   singleKeyPowers: number;
   singleKeyOther: Power[];
+  /**
+   * Accounts that can use a critical or high power alone: whoever signs, not the contracts in between. The same
+   * address on several chains counts once.
+   */
+  soloAccounts: number;
   oracle?: OracleAge;
-  defiCollateralUsd: number;
-  defiBorrowUsd: number;
-  defiMarkets: number;
+  defiCollateralUsd?: number;
+  defiBorrowUsd?: number;
+  defiMarkets?: number;
 }
 
 export interface AssetProfile {
@@ -48,7 +57,8 @@ export interface AssetProfile {
   powers: PowerRow[];
   stats: AssetStats;
   flags: Flag[];
-  alerts: Alert[];
+  /** Newest first; undefined when alerts can't be read. */
+  alerts?: Alert[];
 }
 
 export function nameOf(profile: AssetProfile, slug: string): string {
@@ -80,7 +90,20 @@ function computeFlags(powers: PowerRow[], live: Live | undefined, stats: AssetSt
   return flags;
 }
 
-function buildProfile(asset: Asset, catalog: Catalog, live: Live | undefined, alerts: Alert[]): AssetProfile {
+/** The price lending markets and dashboards read: the reference feed, or the vault's own rate. */
+function referencePrice(asset: Asset, live: Live | undefined): number | undefined {
+  if (live?.oracle) return live.oracle.value;
+  const ref = asset.pricing.reference;
+  const chain = ref.type === "vault" ? ref.chain : asset.deployments[0].chain;
+  return live?.supply.find((s) => s.chain === chain)?.priceUsd;
+}
+
+function buildProfile(
+  asset: Asset,
+  catalog: Catalog,
+  live: Live | undefined,
+  alerts: Alert[] | undefined,
+): AssetProfile {
   const { entities } = catalog;
   const snapshots = catalog.snapshots.get(asset.slug) ?? [];
   const discovered = snapshots.map((s) => s.discovered);
@@ -91,13 +114,19 @@ function buildProfile(asset: Asset, catalog: Catalog, live: Live | undefined, al
   const stats: AssetStats = {
     aumUsd: live?.aum.usd,
     aumDelta30d: live?.aum.usd30dAgo ? live.aum.usd / live.aum.usd30dAgo - 1 : undefined,
+    priceUsd: referencePrice(asset, live),
     adminRoles: powers.filter((r) => r.criticality !== "unclassified").length,
     singleKeyPowers: powers.filter((r) => r.criticality === "critical" && isSingleKey(r.holder)).length,
     singleKeyOther: powers.filter((r) => r.criticality === "high" && isSingleKey(r.holder)).map((r) => r.power),
+    soloAccounts: new Set(
+      powers
+        .filter((r) => r.criticality !== "unclassified" && isSingleKey(r.holder))
+        .map((r) => r.holder.path[r.holder.path.length - 1].address.toLowerCase()),
+    ).size,
     oracle: oracleAge(asset, live),
-    defiCollateralUsd: live?.defiMarkets.reduce((s, m) => s + m.collateralUsd, 0) ?? 0,
-    defiBorrowUsd: live?.defiMarkets.reduce((s, m) => s + m.borrowUsd, 0) ?? 0,
-    defiMarkets: live?.defiMarkets.length ?? 0,
+    defiCollateralUsd: live?.defiMarkets.reduce((s, m) => s + m.collateralUsd, 0),
+    defiBorrowUsd: live?.defiMarkets.reduce((s, m) => s + m.borrowUsd, 0),
+    defiMarkets: live?.defiMarkets.length,
   };
 
   return {
@@ -117,7 +146,7 @@ function buildProfile(asset: Asset, catalog: Catalog, live: Live | undefined, al
     powers,
     stats,
     flags: computeFlags(powers, live, stats),
-    alerts: alerts.filter((a) => a.asset === asset.slug),
+    alerts: alerts?.filter((a) => a.asset === asset.slug),
   };
 }
 
@@ -133,6 +162,23 @@ export const getProfiles = cache(async (): Promise<AssetProfile[]> => {
 
 export async function getProfile(slug: string): Promise<AssetProfile | undefined> {
   return (await getProfiles()).find((p) => p.asset.slug === slug);
+}
+
+/** Daily history, ending at the live numbers the page shows. Undefined when it can't be read. */
+export async function getHistory(profile: AssetProfile): Promise<AssetHistory | undefined> {
+  const history = (await getSiteHistory())?.[profile.asset.slug];
+  const { live, stats } = profile;
+  if (!history || !live) return history;
+  const day = live.asOf.slice(0, 10);
+  const { priceUsd, defiCollateralUsd, defiBorrowUsd } = stats;
+  return {
+    value: endingAt(history.value, day, live.aum.usd),
+    price: priceUsd === undefined ? history.price : endingAt(history.price, day, priceUsd),
+    lending:
+      history.lending.length > 0 && defiCollateralUsd !== undefined && defiBorrowUsd !== undefined
+        ? [...history.lending.filter(([d]) => d < day), [day, defiCollateralUsd, defiBorrowUsd]]
+        : history.lending,
+  };
 }
 
 export function addressLabel(profile: AssetProfile, address: string): string | undefined {
@@ -175,7 +221,14 @@ export async function searchIndex(): Promise<SearchIndex> {
       name: p.asset.name,
       issuer,
       aumUsd: p.stats.aumUsd ?? null,
-      terms: [p.asset.name, issuer, p.entities.platform?.name ?? p.asset.platform].join(" ").toLowerCase(),
+      terms: [
+        p.asset.name,
+        issuer,
+        p.entities.platform?.name ?? p.asset.platform,
+        ASSET_CLASSES[p.asset.assetClass].label,
+      ]
+        .join(" ")
+        .toLowerCase(),
     };
   });
   const addresses: SearchAddress[] = [];

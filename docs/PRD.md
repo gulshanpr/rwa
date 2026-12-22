@@ -30,7 +30,7 @@ Inspiration tweet: *"Is there an RWA transparency dashboard anywhere? i.e. legal
 ### Goals (v1)
 1. Publish a per-asset **risk profile** for the 20 largest tokenized Treasury and private-credit assets (the same sample as Chronicle's report, so results are comparable).
 2. Make every data point **sourced**: a link, a contract call, or a transaction hash, plus the date it was checked.
-3. Rate seven **risk categories** (the RWAbeat framework, [framework.md](./framework.md)) shown as a rosette, plus a **stage**.
+3. Rate seven **risk categories** (the RWAbeat framework, [framework.md](./framework.md)) each with its own rating, plus a **stage**.
 4. Automatically **discover onchain permissions** and **alert** on changes.
 5. Show **DeFi exposure**: where each token is used as collateral and how it's priced there.
 6. Be **open source**, with data and methodology in a public Git repo that anyone can challenge via pull request.
@@ -85,14 +85,13 @@ Seven categories, each rated green, yellow, red, or **unverified** when the fact
 
 **F1. Asset risk page.** One page per asset with:
 - Header: name, ticker, issuer, manager, asset class, chains, tags (e.g. "Qualified Purchasers only").
-- Stat row: AUM (from DefiLlama, attributed), stage, # single-key critical powers, oracle freshness, DeFi collateral value.
-- **Rosette** with each category's rating and one-line reason, and the **stage** checklist.
-- **"What can go wrong"**: auto-generated plain-English list of the top risks, each linked to its category.
-- Tabs: Overview · Underlying · Legal · Counterparties · Control · Transparency · Pricing · Exit · DeFi Exposure · History · Sources.
+- **Report card**: each category's rating and the first reason for it in plain English, linked to its page.
+- Key numbers: AUM (attributed), price and its age, time to redeem, loss when selling $1M, accounts that can act alone, DeFi collateral value, and the **stage** checklist.
+- Sections: Overview · Underlying · Legal · Counterparties · Control · Transparency · Pricing · Exit · DeFi Exposure · History · Sources.
 
 **F2. Permission discovery and graph.** For each token contract: proxy type, implementation, upgrade admin, roles and their holders, multisig owners and thresholds, timelock delays. Rendered as a graph (token → role → holder → signers) and a table.
 
-**F3. Risk screener.** Sortable/filterable table of all assets with category dots, stage, AUM, chains, and key flags (e.g. "Single key can upgrade", "Price stale > 24h").
+**F3. Compare.** The home page shows every asset against every category. `/screener` is a sortable, filterable table of the numbers: AUM, stage, accounts that can act alone, price age, time to redeem, loss when selling, top holders, collateral.
 
 **F4. DeFi exposure.** Per asset: list of lending markets where it's collateral (Morpho first, then Aave incl. Horizon, Euler), with loan asset, LLTV/LTV, oracle used, collateral supplied (USD), borrowed (USD).
 

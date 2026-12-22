@@ -11,12 +11,15 @@ bun run dev
 
 The site runs from the files in `data/` and `discovered/`. Set `DATABASE_URL` to add live data and alerts; see `.env.example`.
 
+Without a database, `bun run dev` fills in sample values, prices, lending markets and alerts, and every page says so. If the database is set but down, use `SAMPLE_DATA=1 bun run dev`. `SAMPLE_DATA=0` shows the site as it looks with no live data. A production build never uses sample data unless you ask for it.
+
 ## Layout
 
 | Path | What |
 | --- | --- |
 | `app/`, `components/` | Next.js site |
 | `lib/framework/` | Rating rules |
+| `lib/sample/` | Made-up live data, for working without a database |
 | `data/assets/`, `data/entities/` | Curated, sourced facts (YAML) |
 | `discovered/` | On-chain permissions, written by `discovery/` |
 | `data/measured/` | Top holders and DEX sell quotes |
@@ -53,4 +56,5 @@ The site and the worker read the catalog from the files even when `DATABASE_URL`
 
 - [framework.md](docs/framework.md) is the framework, and [FRAMEWORK_SPEC.md](docs/FRAMEWORK_SPEC.md) gives its exact rules.
 - [SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md) covers the data pipeline and how Postgres and the files stay in sync.
+- [DESIGN.md](docs/DESIGN.md) says how the site looks, reads and behaves, and why.
 - [PRD.md](docs/PRD.md) and [TECH_SPEC.md](docs/TECH_SPEC.md) hold the product and technical specs.

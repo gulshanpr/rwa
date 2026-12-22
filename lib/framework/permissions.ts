@@ -19,6 +19,9 @@ export const HIGH_POWERS: Power[] = ["freeze", "pause", "set-compliance"];
 /** Red when a single key holds them (framework §4: "a single key can mint, freeze or upgrade"). */
 export const SINGLE_KEY_RED: Power[] = [...CRITICAL_POWERS, "freeze"];
 
+/** Worst first, for columns and lists. */
+export const POWER_ORDER: Power[] = [...CRITICAL_POWERS, ...HIGH_POWERS, "unclassified"];
+
 export type Criticality = "critical" | "high" | "unclassified";
 
 function criticalityOf(power: Power): Criticality {
@@ -27,18 +30,19 @@ function criticalityOf(power: Power): Criticality {
   return "unclassified";
 }
 
+/** Column headings and menus. Named for what happens, not for the function that does it. */
 export const POWER_LABELS: Record<Power, string> = {
-  upgrade: "Upgrade",
-  mint: "Mint",
-  "force-transfer": "Force-transfer",
-  "burn-from": "Burn from holder",
-  "set-price": "Set price",
-  allocate: "Allocate funds",
-  freeze: "Freeze",
-  pause: "Pause",
-  "set-compliance": "Set compliance",
-  admin: "Grant roles",
-  unclassified: "Unclassified",
+  upgrade: "Replace the code",
+  mint: "Create tokens",
+  "force-transfer": "Take tokens",
+  "burn-from": "Destroy tokens",
+  "set-price": "Set the price",
+  allocate: "Move the assets",
+  freeze: "Freeze a holder",
+  pause: "Pause transfers",
+  "set-compliance": "Choose who can hold",
+  admin: "Give out powers",
+  unclassified: "Not reviewed yet",
 };
 
 export const POWER_VERBS: Record<Power, string> = {
@@ -88,13 +92,13 @@ export function holderLabel(holder: Holder | undefined): string {
   if (!holder) return "Unknown contract";
   switch (holder.kind) {
     case "eoa":
-      return "EOA";
+      return "Single key";
     case "safe":
-      return `Safe ${holder.threshold}/${holder.owners.length}`;
+      return `${holder.threshold}-of-${holder.owners.length} multisig`;
     case "timelock":
-      return `Timelock ${formatDuration(holder.minDelaySeconds)}`;
+      return `Timelock, ${formatDuration(holder.minDelaySeconds)} delay`;
     case "proxy-admin":
-      return "ProxyAdmin";
+      return "Upgrade admin contract";
     case "contract":
       return holder.name;
     case "contract-unknown":
@@ -223,7 +227,7 @@ export function analyzePowers(snapshots: Discovered[]): PowerRow[] {
       });
     }
   }
-  const order = [...CRITICAL_POWERS, ...HIGH_POWERS, "unclassified"];
+  const order = POWER_ORDER;
   // Within a power, the weakest holder first, so it leads the findings.
   const issueRank = (k?: PowerIssue) => (k ? ISSUE_RANK[k] : 3);
   return rows.sort(

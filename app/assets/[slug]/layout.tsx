@@ -1,18 +1,18 @@
+import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AssetLogo } from "@/components/asset/asset-logo";
-import { AssetTabs } from "@/components/asset/asset-tabs";
+import { AssetSwitcher } from "@/components/asset/asset-switcher";
 import { ScrollToTop } from "@/components/asset/scroll-to-top";
-import { SampleBanner } from "@/components/data/sample-banner";
-import { StatCard } from "@/components/data/stat-card";
-import { Breadcrumb } from "@/components/layout/breadcrumb";
-import { STAGE_NAMES } from "@/components/risk/stage-card";
-import { Tag } from "@/components/ui/tag";
-import { formatDuration, formatPct, formatUsd, formatUsdFull } from "@/lib/format";
-import { POWER_LABELS } from "@/lib/framework/permissions";
-import { INVESTOR_LABELS } from "@/lib/labels";
-import { ASSET_CLASSES, getProfile, getProfiles } from "@/lib/profile";
-import type { RiskVisual } from "@/lib/ui";
+import { SectionNav, SectionPager } from "@/components/asset/section-nav";
+import { formatDateTime, formatUsd } from "@/lib/format";
+import { CATEGORY_ORDER } from "@/lib/framework/types";
+import { ASSET_CLASSES, INVESTOR_LABELS, shortEntityName } from "@/lib/labels";
+import { getProfile, getProfiles, nameOf, type AssetProfile } from "@/lib/profile";
+import type { SectionRatings } from "@/lib/sections";
+import { repoNewIssueUrl } from "@/lib/site";
+import { ratingWord } from "@/lib/ui";
 
 export const dynamicParams = false;
 export const revalidate = 300;
@@ -31,134 +31,73 @@ export async function generateMetadata({ params }: LayoutProps<"/assets/[slug]">
   };
 }
 
-const FRESHNESS: Record<string, { color: RiskVisual; label: string }> = {
-  "on-schedule": { color: "green", label: "On schedule" },
-  late: { color: "yellow", label: "Late" },
-  stale: { color: "red", label: "Stale" },
-};
+const ratingsOf = (p: AssetProfile): SectionRatings =>
+  Object.fromEntries(
+    CATEGORY_ORDER.map((c) => [c, { rating: p.rating.categories[c].rating, word: ratingWord(p.rating.categories[c]) }]),
+  );
 
 export default async function AssetLayout({ children, params }: LayoutProps<"/assets/[slug]">) {
   const { slug } = await params;
-  const profile = (await getProfile(slug)) ?? notFound();
-  const { asset, stats, entities, rating } = profile;
-  const stage = rating.stage;
-  const cls = ASSET_CLASSES[asset.assetClass];
+  const profiles = await getProfiles();
+  const profile = profiles.find((p) => p.asset.slug === slug) ?? notFound();
+  const { asset, live } = profile;
+  const ratings = ratingsOf(profile);
+  const manager = shortEntityName(nameOf(profile, asset.manager));
+  const platform = shortEntityName(nameOf(profile, asset.platform));
 
   return (
     <>
       <ScrollToTop slug={asset.slug} />
-      <Breadcrumb
-        items={[
-          { label: "Home", href: "/" },
-          { label: cls.short, href: `/screener?class=${cls.path}` },
-          { label: asset.ticker },
-        ]}
-      />
-      {profile.sample && <SampleBanner />}
-
-      <header className="mb-5">
-        <div className="flex min-w-0 gap-4">
-          <AssetLogo slug={asset.slug} ticker={asset.ticker} />
+      <Link
+        href="/"
+        className="mt-5 inline-flex min-h-8 items-center gap-1.5 text-table text-fg-muted hover:text-accent"
+      >
+        <ArrowLeft className="size-4" aria-hidden />
+        All assets
+      </Link>
+      <header className="mt-2 flex flex-wrap items-start justify-between gap-x-8 gap-y-4 pb-6 md:flex-nowrap lg:pb-7">
+        <div className="flex min-w-0 items-start gap-4">
+          <AssetLogo slug={asset.slug} ticker={asset.ticker} size={52} />
           <div className="min-w-0">
-            <h1 className="text-[24px] leading-8 font-semibold text-fg md:text-display">{asset.name}</h1>
-            <p className="mt-1 text-body text-fg-muted">{asset.description}</p>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <Tag>{cls.label}</Tag>
-              <Tag>{INVESTOR_LABELS[asset.access.investorType.value]} only</Tag>
-              {asset.access.transferRestricted.value && <Tag>Transfer-restricted</Tag>}
-              {rating.onchainData && (
-                <Tag title="Holdings or reserve data is published onchain. Shown as a badge, not part of any rating.">
-                  Onchain data
-                </Tag>
-              )}
-              <span className="text-small text-fg-muted">
-                Issued by {entities.manager?.name ?? asset.manager} · Platform{" "}
-                {entities.platform?.name ?? asset.platform}
-              </span>
-            </div>
+            <h1 className="text-h1 wrap-anywhere">{asset.ticker}</h1>
+            <p className="text-body">{asset.name}</p>
+            <p className="mt-0.5 text-small text-fg-muted">
+              {ASSET_CLASSES[asset.assetClass].label}, run by{" "}
+              {platform.startsWith(manager) ? platform : `${manager} on ${platform}`}.{" "}
+              {INVESTOR_LABELS[asset.access.investorType.value]} only.
+              {live && ` Live numbers from ${formatDateTime(live.asOf)}.`}
+            </p>
           </div>
         </div>
+        <AssetSwitcher
+          slug={asset.slug}
+          assets={profiles.map((p) => ({
+            slug: p.asset.slug,
+            ticker: p.asset.ticker,
+            value: p.stats.aumUsd === undefined ? null : formatUsd(p.stats.aumUsd),
+            ratings: ratingsOf(p),
+          }))}
+        />
       </header>
-
-      <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5 [&>*]:min-w-0 max-md:[&>*:last-child]:col-span-2">
-        <StatCard
-          label="Value"
-          info={`Assets under management across all chains, from ${profile.live?.aum.source.name ?? "DefiLlama"}.`}
-          infoHref="/methodology#data"
-          value={stats.aumUsd !== undefined ? formatUsd(stats.aumUsd) : "—"}
-          valueTitle={stats.aumUsd !== undefined ? formatUsdFull(stats.aumUsd) : undefined}
-          delta={
-            stats.aumDelta30d !== undefined
-              ? {
-                  value: formatPct(Math.abs(stats.aumDelta30d), 0),
-                  direction: stats.aumDelta30d >= 0 ? "up" : "down",
-                  suffix: "30d",
-                }
-              : undefined
-          }
-        />
-        <StatCard
-          label="Stage"
-          info="How much holders have to trust the issuer: 0 Disclosed, 1 Protected, 2 Trust-minimized. Each stage builds on the last."
-          infoHref="/methodology#stages"
-          value={stage.stage === null ? "None" : `Stage ${stage.stage}`}
-          status={
-            stage.stage === null
-              ? { color: "red", label: "Below Stage 0: key facts not disclosed" }
-              : {
-                  color: "grey",
-                  label: stage.pendingLegal
-                    ? `${STAGE_NAMES[stage.stage]} · next stage needs legal review`
-                    : STAGE_NAMES[stage.stage],
-                }
-          }
-        />
-        <StatCard
-          label="Single-key powers"
-          info="Critical powers (upgrade, mint, force-transfer, burn, set price, allocate, grant roles) that a single key can use: an EOA, an unrecognized contract, or a 1-of-n multisig."
-          infoHref="/methodology#control"
-          value={stats.singleKeyPowers}
-          status={
-            stats.singleKeyPowers > 0
-              ? { color: "red", label: "Single key holds critical power" }
-              : stats.singleKeyOther.length > 0
-                ? {
-                    color: "yellow",
-                    label: `None critical · can ${[...new Set(stats.singleKeyOther)].map((p) => POWER_LABELS[p].toLowerCase()).join(", ")}`,
-                  }
-                : { color: "green", label: "None found" }
-          }
-        />
-        <StatCard
-          label="Oracle age"
-          info="Time since the onchain NAV/price was last updated, compared with its expected cadence."
-          infoHref="/methodology#pricing"
-          value={
-            stats.oracle
-              ? formatDuration(stats.oracle.ageSeconds)
-              : asset.pricing.reference.type === "vault"
-                ? "Live"
-                : "—"
-          }
-          status={
-            stats.oracle
-              ? FRESHNESS[stats.oracle.freshness]
-              : asset.pricing.reference.type === "vault"
-                ? { color: "green", label: "NAV computed onchain every block" }
-                : { color: "red", label: "No onchain price" }
-          }
-        />
-        <StatCard
-          label="Used as DeFi collateral"
-          info="Collateral supplied in lending markets that accept this token (Morpho, Aave, Euler)."
-          infoHref="/methodology#defi-exposure"
-          value={formatUsd(stats.defiCollateralUsd)}
-          sub={`· ${stats.defiMarkets} markets`}
-        />
+      {profile.sample && (
+        <p role="note" className="mb-6 bg-accent-wash px-4 py-3 text-table">
+          <strong>This profile is an example.</strong> Its permissions and addresses are placeholders, apart from the
+          token contract. Don&apos;t rely on them.
+        </p>
+      )}
+      <div className="grid gap-x-12 lg:grid-cols-[12.5rem_minmax(0,1fr)] lg:border-t lg:border-line lg:pt-6">
+        <SectionNav slug={asset.slug} ticker={asset.ticker} ratings={ratings} />
+        <div className="min-w-0 pt-7 lg:pt-0">
+          {children}
+          <SectionPager slug={asset.slug} ratings={ratings} />
+          <p className="mt-2 text-small text-fg-muted">
+            Is something here missing or wrong?{" "}
+            <a href={repoNewIssueUrl(`${asset.ticker}: `)} target="_blank" rel="noreferrer" className="link">
+              Tell us on GitHub
+            </a>
+          </p>
+        </div>
       </div>
-
-      <AssetTabs slug={asset.slug} />
-      {children}
     </>
   );
 }

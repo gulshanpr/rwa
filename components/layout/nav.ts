@@ -1,25 +1,12 @@
-import { Bell, History, House, Ruler, Search, type LucideIcon } from "lucide-react";
+/** The whole site, in four links. Everything else hangs off an asset. */
+export const NAV = [
+  { label: "Assets", href: "/", under: ["/assets"] },
+  { label: "Compare", href: "/screener", under: [] },
+  { label: "Alerts", href: "/alerts", under: [] },
+  { label: "How we rate", href: "/methodology", under: [] },
+] as const;
 
-interface NavItem {
-  label: string;
-  href: string;
-  icon: LucideIcon;
+export function isCurrent(pathname: string, item: (typeof NAV)[number]): boolean {
+  if (pathname === item.href) return true;
+  return [item.href === "/" ? null : item.href, ...item.under].some((p) => p !== null && pathname.startsWith(`${p}/`));
 }
-
-export const NAV: { heading: string; items: NavItem[] }[] = [
-  {
-    heading: "Overview",
-    items: [
-      { label: "Home", href: "/", icon: House },
-      { label: "Screener", href: "/screener", icon: Search },
-      { label: "Alerts", href: "/alerts", icon: Bell },
-    ],
-  },
-  {
-    heading: "Research",
-    items: [
-      { label: "Methodology", href: "/methodology", icon: Ruler },
-      { label: "Changelog", href: "/changelog", icon: History },
-    ],
-  },
-];

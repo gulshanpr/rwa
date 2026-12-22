@@ -1,6 +1,8 @@
-import type { Asset } from "../schema/asset";
+import { CHAINS, explorerAddress } from "../chains";
+import { formatDelay, formatNumber } from "../format";
+import type { Asset, Chain } from "../schema/asset";
 import type { Discovered } from "../schema/discovered";
-import { formatDelay } from "../format";
+import type { Source } from "../schema/sourced";
 import { analyzePowers, POWER_VERBS, type PowerRow, type ResolvedHolder } from "./permissions";
 import { rateCategory, type CategoryResult, type Check } from "./types";
 
@@ -8,19 +10,55 @@ export const AUDIT_MAX_AGE_MONTHS = 24;
 
 const multisig = (h: ResolvedHolder) => (h.safe ? `A ${h.safe.threshold}-of-${h.safe.owners} multisig` : "A multisig");
 
+/** Curated chain lists are free text, one or several to an entry: "bsc, arc, robinhood chain". */
+export function chainNames(chains: string): string[] {
+  return chains.split(",").map((c) => {
+    const id = c.trim();
+    if (id === "xrpl") return "XRP Ledger";
+    return CHAINS[id as Chain]?.name ?? id.replace(/\b[a-z]/g, (x) => x.toUpperCase());
+  });
+}
+
+/** "Ethereum, Base and 5 other chains". */
+function chainList(names: string[]): string {
+  if (names.length > 3) return `${names.slice(0, 2).join(", ")} and ${names.length - 2} other chains`;
+  return names.length < 2 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+}
+
 function monthsSince(date: string, now: Date): number {
   const d = new Date(`${date}T00:00:00Z`);
   return (now.getUTCFullYear() - d.getUTCFullYear()) * 12 + (now.getUTCMonth() - d.getUTCMonth());
 }
 
-/** One finding per power and issue, from the weakest holder (rows come sorted that way). */
-function powerFindings(rows: PowerRow[]): Check[] {
-  const out = new Map<string, Check>();
-  const put = (f: Check) => {
-    if (!out.has(f.id)) out.set(f.id, f);
+/** Discovered facts are sourced to the contract they were read from, at the block they were read. */
+function onchainSource(d: Discovered, contract: string, what: string): Source {
+  return {
+    url: explorerAddress(d.chain, contract),
+    note: `${what} at block ${formatNumber(d.block)} on ${CHAINS[d.chain].name}.`,
+    checkedAt: d.timestamp.slice(0, 10),
   };
+}
+
+/** One finding per power and issue, from the weakest holder (rows come sorted that way), naming everyone it's true of. */
+function powerFindings(rows: PowerRow[], discovered: Discovered[]): Check[] {
+  const out = new Map<string, Check>();
   for (const r of rows) {
     const h = r.holder;
+    const snapshot = discovered.find((d) => d.chain === r.chain);
+    const put = (f: Check) => {
+      const found = out.get(f.id) ?? {
+        ...f,
+        source: snapshot && onchainSource(snapshot, r.contract, `Read from ${r.contractName} (${r.via})`),
+        holders: [],
+      };
+      // Name who decides: the key behind a contract or ProxyAdmin, not the contract in between.
+      const { address, kind, label } = h.path[h.path.length - 1];
+      const known = found.holders?.some(
+        (x) => x.chain === r.chain && x.address.toLowerCase() === address.toLowerCase(),
+      );
+      if (!known) found.holders?.push({ address, chain: r.chain, kind, label });
+      out.set(f.id, found);
+    };
     const verb = POWER_VERBS[r.power];
     if (r.issue === "single-key" && (r.color === "red" || r.color === "yellow"))
       put({
@@ -38,13 +76,13 @@ function powerFindings(rows: PowerRow[]): Check[] {
       put({
         id: `control.no-timelock.${r.power}`,
         color: "yellow",
-        text: `${multisig(h)} can ${verb} with no timelock.`,
+        text: `${multisig(h)} can ${verb} with no delay.`,
       });
     if (h.modulesEnabled && r.criticality !== "unclassified")
       put({
         id: `control.safe-module.${h.address}`,
         color: "yellow",
-        text: "A Safe module can act without the signers' approval.",
+        text: "An add-on to the multisig can act without its signers.",
       });
   }
   return [...out.values()];
@@ -61,15 +99,22 @@ export function rateControl(asset: Asset, discovered: Discovered[], now: Date): 
     add("discovery", "unknown", "Admin powers haven't been read from the chain yet.", { worstCase: "red" });
   else {
     const rows = analyzePowers(discovered);
-    const powers = powerFindings(rows);
+    const powers = powerFindings(rows, discovered);
     findings.push(...powers);
-    if (powers.length === 0) add("powers", "green", "Critical powers sit with strong multisigs behind a timelock.");
-    const unverified = discovered.flatMap((d) => Object.values(d.contracts).filter((x) => !x.verified));
+    if (powers.length === 0) add("powers", "green", "The strongest powers need several signers and a waiting period.");
+    const unverified = discovered.flatMap((d) =>
+      Object.entries(d.contracts)
+        .filter(([, x]) => !x.verified)
+        .map(([address, x]) => ({ d, address, name: x.name })),
+    );
     if (unverified.length > 0)
       add(
         "unverified",
         "red",
         `${unverified.length} contract${unverified.length === 1 ? "'s" : "s'"} source isn't verified, so the powers aren't disclosed.`,
+        {
+          source: onchainSource(unverified[0].d, unverified[0].address, `${unverified[0].name} has no verified source`),
+        },
       );
     const unclassified = rows.filter((r) => r.criticality === "unclassified").length;
     if (unclassified > 0)
@@ -92,9 +137,9 @@ export function rateControl(asset: Asset, discovered: Discovered[], now: Date): 
   }
 
   if (c.powersDocumented.value)
-    add("documented", "green", "The issuer documents its admin powers.", { source: c.powersDocumented.source });
+    add("documented", "green", "The issuer says which powers it has.", { source: c.powersDocumented.source });
   else
-    add("documented", "yellow", "The issuer doesn't document its admin powers; they're only visible onchain.", {
+    add("documented", "yellow", "The issuer doesn't say which powers it has; they are only visible onchain.", {
       source: c.powersDocumented.source,
     });
 
@@ -112,7 +157,7 @@ export function rateControl(asset: Asset, discovered: Discovered[], now: Date): 
     add(
       "bridge",
       "yellow",
-      `On ${bridged.map((b) => b.chain).join(", ")}, the token depends on a bridge${providers ? ` (${providers})` : ""}.`,
+      `On ${chainList(bridged.flatMap((b) => chainNames(b.chain)))}, the token depends on a bridge${providers ? ` (${providers})` : ""}.`,
       {
         source: bridged[0].source,
       },
@@ -131,6 +176,6 @@ export function rateControl(asset: Asset, discovered: Discovered[], now: Date): 
     "control",
     findings,
     context,
-    "Powers are limited and documented, held by independent multisigs behind a timelock, and audited.",
+    "Powers are limited and documented, need several independent signers and a waiting period, and are audited.",
   );
 }

@@ -22,7 +22,7 @@ export function AssetLogo({ slug, ticker, size = 48 }: { slug: string; ticker: s
       <div
         aria-hidden
         style={{ width: size, height: size, fontSize: Math.round(size * 0.27) }}
-        className="flex shrink-0 items-center justify-center rounded-full bg-accent-soft font-semibold tracking-tight text-accent"
+        className="flex shrink-0 items-center justify-center rounded-full bg-accent-wash font-bold tracking-tight text-accent"
       >
         {ticker.slice(0, 5)}
       </div>

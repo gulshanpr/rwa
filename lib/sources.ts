@@ -1,7 +1,7 @@
 import { explorerAddress } from "./chains";
 import type { AssetProfile } from "./profile";
 
-interface CitedSource {
+export interface CitedSource {
   field: string;
   url?: string;
   tx?: string;
@@ -9,7 +9,7 @@ interface CitedSource {
   checkedAt?: string;
 }
 
-/** Asset page tabs, in display order. `null` is the overview. */
+/** The page of an asset where a fact is shown. */
 export type TabId =
   | "overview"
   | "underlying"
@@ -35,11 +35,15 @@ const SECTION_TABS: Record<string, TabId> = {
   exit: "exit",
 };
 
+/** `exit.redemption.whoCanRedeem` → "redemption: who can redeem". The first part names the page, so it goes. */
 function humanize(path: string[]): string {
-  return path
-    .filter((p) => !/^\d+$/.test(p) && p !== "source" && p !== "value")
+  const parts = path.filter((p) => !/^\d+$/.test(p) && p !== "source" && p !== "value");
+  return (parts.length > 1 ? parts.slice(1) : parts)
     .map((p) => p.replace(/([A-Z])/g, " $1").toLowerCase())
-    .join(" › ");
+    .join(": ")
+    .replace(/ usd$/, " in USD")
+    .replace(/ bps$/, "")
+    .replace(/^lei$/, "LEI (legal entity number)");
 }
 
 function walk(value: unknown, path: string[], out: { path: string[]; source: CitedSource }[]) {
@@ -93,9 +97,9 @@ export function collectSources(profile: AssetProfile): Partial<Record<TabId, Cit
         checkedAt: asOf,
       });
     push("exit", {
-      field: "DEX sell quotes",
+      field: "what a sale on exchanges brings in",
       url: profile.measured.dex.source,
-      note: "$1M, $5M and $10M sells into USDC, against NAV",
+      note: "Selling $1M, $5M and $10M for USDC, against the token's price",
       checkedAt: asOf,
     });
   }

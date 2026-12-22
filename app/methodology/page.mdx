@@ -1,204 +1,385 @@
-export const metadata = { title: "Methodology" };
+export const metadata = {
+  title: "How we rate",
+  description:
+    "The rules behind every rating on RWABeat: seven risks, three stages, and what makes each green, yellow or red.",
+};
 
-# Methodology
+# How we rate
 
-RWABeat asks what a lender or curator asks before accepting a tokenized real-world asset: what can go wrong, how much would I lose, and how fast can I get out? Every rating on the site maps back to this page. It is versioned in Git, and every change is listed in the [changelog](/changelog).
+Before you buy a tokenized asset, or lend against one, you want to know what can go wrong, how much you could lose, and how fast you could get out. We check every asset for seven risks and rate each one green, yellow or red. When a fact isn't public, we say so instead of guessing.
 
-<Callout title="In plain English">
-RWA risk = risk of the real asset + risk of the wrapper around it + risk of getting out. We rate seven risks, each green, yellow or red, and say "unverified" when the facts aren't public instead of guessing.
-</Callout>
+This page holds every rule we use. It is versioned in Git, and every change to it is in the [changelog](/changelog).
 
 ## How it works
 
 <Steps>
-  <Step n={1} title="Collect evidence" href="#data">Curated facts with a source for each, admin powers read from the chain, live prices and lending markets, and measured liquidity.</Step>
-  <Step n={2} title="Rate seven risks" href="#the-seven-risks">Each category runs its checks and takes the worst result: green, yellow, red, or unverified when a fact isn't public.</Step>
-  <Step n={3} title="Place on a stage" href="#stages">Stages 0 to 2 say how much you have to trust the issuer, across all seven risks.</Step>
-  <Step n={4} title="Watch for changes" href="#alerts">Contracts, filings, oracles and NAV are watched. A change raises an alert and re-runs discovery.</Step>
+  <Step n={1} title="Collect evidence" href="#data">
+    Facts with a source for each, the powers written into the contracts, live prices and lending markets, and what a
+    sale would bring in.
+  </Step>
+  <Step n={2} title="Rate seven risks" href="#the-seven-risks">
+    Each risk has its own checks and takes the worst result.
+  </Step>
+  <Step n={3} title="Place it on a stage" href="#stages">
+    Stages 0 to 2 say how much you have to trust the issuer, across all seven risks.
+  </Step>
+  <Step n={4} title="Watch for changes" href="#alerts">
+    We watch contracts, filings and prices. A change raises an alert, and we read the contracts again.
+  </Step>
 </Steps>
 
 ## The seven risks
 
-<RiskGrid />
+Each risk is one question, rated on its own by the worst result of its checks.
 
-Each category runs a set of checks and takes the worst result. A known red check makes the category red. Otherwise, if a check couldn't be made because the fact isn't public, and the answer could make things worse, the category is unverified, shown with the worst color we could confirm ("unverified, at least yellow").
-
-<RatingStates />
-
-Some checks depend on the asset type. Data and prices have to be at least this fresh:
-
-| Rated as | Freshness that counts |
-|---|---|
-| T-bill or money market fund | Daily |
-| Short-duration credit | Weekly |
-| Private credit | Monthly, plus defaults reported as they happen |
-| Real estate | Quarterly |
-
-## Category rules
-
-<ExpandAll>Open a category to see exactly what makes it green, yellow or red.</ExpandAll>
+<ExpandAll id="category-rules">Open a risk to see what makes it green, yellow or red.</ExpandAll>
 
 <Category id="underlying">
 
 <Rules>
-  <Rule tone="green">At least 95% government debt, government repo or cash (including government money funds and stablecoins), and short-dated: a weighted average maturity of a year or less. A fund holding only bills, repo and cash qualifies.</Rule>
-  <Rule tone="yellow">Private credit that is investment grade or mostly senior secured, spread across borrowers, with a year of history. Also government debt with a weighted average maturity over a year, since rate moves can cut the price.</Rule>
-  <Rule tone="red">The largest borrower is over 20% of the pool, or there are fewer than 10 borrowers; mostly unsecured, sub-investment-grade loans; less than a year of history; or losses passed to holders in the last three years.</Rule>
+<Rule tone="green" needs="all">
+
+- At least 95% is government debt, loans backed by it (repo) or cash. Government money funds and stablecoins count.
+- The average maturity is a year or less. A fund that holds only bills, repo and cash qualifies.
+
+</Rule>
+<Rule tone="yellow" needs="any">
+
+- Private credit that is investment grade or mostly senior secured, spread across borrowers, with a year of history.
+- Government debt with an average maturity over a year, because changes in interest rates can cut its price.
+
+</Rule>
+<Rule tone="red" needs="any">
+
+- The largest borrower is over 20% of the pool.
+- There are fewer than 10 borrowers.
+- The loans are mostly unsecured and below investment grade.
+- There is less than a year of history.
+- Holders took losses in the last three years.
+
+</Rule>
 </Rules>
 
 </Category>
 
 <Category id="legal">
 
-Not assessed yet. It will check the structure (regulated fund, bankruptcy-remote SPV or direct issuer liability), what the token legally is, whether it is the official ownership record, the jurisdiction, an independent trustee or board, and regulatory status. The Legal tab shows the public records in the meantime.
+We don't rate this yet, because it needs a legal reviewer. It will check:
+
+- how the product is set up: a regulated fund, a company kept apart from the issuer's bankruptcy, or a debt of the issuer
+- what the token legally is, and whether it is the official record of ownership
+- which country's law applies, and its regulatory status
+- whether an independent trustee or board looks after holders
+
+Until then, the Legal claim page of each asset shows the public records.
 
 </Category>
 
 <Category id="counterparties">
 
 <Rules>
-  <Rule tone="green">An independent, regulated custodian and administrator, a recognized auditor (Big Four, PCAOB-registered, or a major international network), more than one settlement rail, and no other single point of failure.</Rule>
-  <Rule tone="yellow">An unregulated custodian or administrator, a small auditor, one firm acting as both custodian and administrator, a single settlement rail (for example USDC only), or another company the product can't run without.</Rule>
-  <Rule tone="red">The issuer's own group holds, administers or audits the assets; there is no audit; or the custodian or administrator isn't disclosed.</Rule>
+<Rule tone="green" needs="all">
+
+- The custodian and the administrator are independent and regulated.
+- The auditor is recognized: one of the Big Four, registered with the PCAOB, or part of a major international network.
+- There is more than one way to settle payments.
+- There is no other company the product can't run without.
+
+</Rule>
+<Rule tone="yellow" needs="any">
+
+- The custodian or the administrator isn't regulated.
+- The auditor is small.
+- One firm is both custodian and administrator.
+- There is a single way to settle payments, for example only USDC.
+- The product can't run without some other company.
+
+</Rule>
+<Rule tone="red" needs="any">
+
+- The issuer's own group holds, administers or audits the assets.
+- There is no audit.
+- The custodian or the administrator isn't named.
+
+</Rule>
 </Rules>
 
 </Category>
 
 <Category id="control">
 
-We read every privileged power from chain, follow proxy admins, timelocks and controlling contracts down to the account that signs, and rate the weakest holder of each power.
+We read every special power from the chain, follow it through other contracts down to the account that signs, and rate the weakest holder of each power.
 
-- **Critical powers:** upgrade, mint, force-transfer, burn from a holder, set the price, allocate (move the backing assets) and grant roles.
-- **High powers:** freeze, pause and change compliance rules.
-- **Single key:** an EOA, an unrecognized contract, or a 1-of-n multisig.
-- **Weak multisig:** fewer than 3 required signers, or fewer than half of all signers.
+- **Critical powers:** replace the code, create tokens, take tokens, destroy a holder's tokens, set the price, move the assets behind the token, and give out powers.
+- **High powers:** freeze a holder, pause transfers, and choose who can hold.
+- **Single key:** an ordinary wallet, a contract we don't recognize, or a multisig where one signer is enough.
+- **Weak multisig:** fewer than 3 signers have to agree, or fewer than half of them.
 
 <Rules>
-  <Rule tone="green">Powers limited and documented, held by independent multisigs behind a timelock, and audited in the last two years.</Rule>
-  <Rule tone="yellow">A single key can pause or change compliance rules; a critical power sits with a weak multisig or one with no timelock; a Safe module can bypass the signers; multisig signers all work for the issuer; admin powers aren't documented by the issuer; the latest audit is over two years old; or the token depends on a bridge on some chain.</Rule>
-  <Rule tone="red">A single key holds a critical power or can freeze; there is no published audit; or a contract's source isn't verified.</Rule>
+<Rule tone="green" needs="all">
+
+- The powers are limited and documented.
+- Independent multisigs hold them, with a waiting period before anything happens.
+- The code was audited in the last two years.
+
+</Rule>
+<Rule tone="yellow" needs="any">
+
+- A single key can pause transfers or change who may hold the token.
+- A weak multisig holds a critical power, or one with no waiting period does.
+- An add-on to a multisig (a Safe module) can act without its signers.
+- The signers of a multisig all work for the issuer.
+- The issuer doesn't document its powers.
+- The latest audit is over two years old.
+- On some chain, the token depends on a bridge.
+
+</Rule>
+<Rule tone="red" needs="any">
+
+- A single key holds a critical power, or can freeze holders.
+- No audit is published.
+- The source code of a contract isn't verified.
+
+</Rule>
 </Rules>
 
-For regulated securities, freeze and force-transfer are often legally required. We rate who holds them and what checks exist, not whether they exist. Privileged functions no handler recognizes are listed for manual review and don't change the rating.
+For regulated securities, the law often requires a way to freeze tokens or take them back. We rate who holds those powers and what checks them, not that they exist. Functions we don't recognize are listed for review and don't change the rating.
 
 </Category>
 
 <Category id="transparency">
 
-We rate the best public report on four ladders: who the data comes from (issuer, administrator, custodian, independent firm), how detailed it is (a single NAV, a breakdown, every position), how fresh it is for the asset type, and how it can be verified (self-reported, attestation, audit, cryptographic).
+We rate the best public report on four questions:
+
+- **Who the data comes from:** the issuer, the administrator, the custodian, or an independent firm.
+- **How detailed it is:** one price, a breakdown, or every position.
+- **How fresh it is,** for the type of asset.
+- **How it can be verified:** not at all, attested, audited, or with cryptographic proof.
 
 <Rules>
-  <Rule tone="green">Data from a third party, every position, fresh enough for the asset type, and at least attested. For private credit, defaults are also reported when they happen.</Rule>
-  <Rule tone="yellow">A third-party attestation or audit, but only aggregate numbers, data from the issuer itself, or updates too slow for the asset. For private credit, defaults that only show up in the next periodic report.</Rule>
-  <Rule tone="red">Self-reported only, or no meaningful disclosure.</Rule>
+<Rule tone="green" needs="all">
+
+- The data comes from a third party.
+- It lists every position.
+- It is fresh enough for the type of asset.
+- It is at least attested.
+- For private credit, defaults are reported when they happen.
+
+</Rule>
+<Rule tone="yellow">
+
+A third party attests or audits it, but one of these is true:
+
+- It only shows totals.
+- The data comes from the issuer itself.
+- It is updated too slowly for the type of asset.
+- For private credit, defaults only show up in the next regular report.
+
+</Rule>
+<Rule tone="red" needs="any">
+
+- There is only the issuer's own word.
+- Nothing meaningful is published.
+
+</Rule>
 </Rules>
 
-**Onchain data** is a separate badge, not part of the rating: data published onchain helps automation, but public offchain data is still transparent to a person. Ladders adapted from Chronicle Labs, "The Transparency Gap in Onchain Finance" (Oct 2026).
+**Onchain data** is listed separately and doesn't change the rating. Data on the chain helps software, but public data elsewhere is just as open to a person. The four questions are adapted from Chronicle Labs, "The Transparency Gap in Onchain Finance" (Oct 2026).
 
 </Category>
 
 <Category id="pricing">
 
 <Rules>
-  <Rule tone="green">NAV from an independent administrator or custodian, delivered by an oracle with visible staleness, and losses reflected promptly.</Rule>
-  <Rule tone="yellow">NAV published by the issuer with no independent check; an issuer multisig publishing the price; a feed running late (past one update cycle); write-downs reaching the price late; a traded token whose discount to NAV isn't tracked or has exceeded 2%; or a lending market hardcoding $1.</Rule>
-  <Rule tone="red">No NAV feed (a stable token is then simply assumed to be worth $1); a single key writes the price or can write a vault's NAV down; updates slower than the asset's freshness bar; a feed older than three update cycles; or consumers can't tell when the price is stale.</Rule>
+<Rule tone="green" needs="all">
+
+- The value per token (NAV) comes from an independent administrator or custodian.
+- An oracle publishes it, and anyone can see how old it is.
+- Losses show up in the price promptly.
+
+</Rule>
+<Rule tone="yellow" needs="any">
+
+- The issuer publishes the NAV, with no independent check.
+- The issuer's multisig publishes the price.
+- The price is late, by more than one update.
+- Write-downs reach the price late.
+- The token trades, but its discount to NAV isn't tracked or has been over 2%.
+- A lending market always counts it as $1.
+
+</Rule>
+<Rule tone="red" needs="any">
+
+- There is no price feed. A token meant to stay at $1 is then simply assumed to be worth $1.
+- A single key writes the price, or can write down the value of a vault.
+- The price is updated less often than the type of asset needs.
+- The price is more than three updates old.
+- Nobody can tell when the price is out of date.
+
+</Rule>
 </Rules>
 
-Funds that strike NAV on business days only don't count weekends towards the price's age.
+Funds that are only priced on business days aren't late on weekends.
 
 </Category>
 
 <Category id="exit">
 
 <Rules>
-  <Rule tone="green">Redemption in a day or less with no discretionary gates, a real instant path (a $5M DEX sell within 1% of NAV, or an instant redemption facility that can pay $5M today), and any liquidator can hold the token.</Rule>
-  <Rule tone="yellow">Redemption for allowlisted holders only, or with the issuer's approval each time; settlement in two to five business days; weekly dealing; a notice period of up to a week; a daily cap; liquidators limited to an allowlist; no instant path that can take $5M; or no redemption, so the only exit is selling.</Rule>
-  <Rule tone="red">Redemptions can be suspended at the issuer's discretion; settlement takes more than five business days; redemptions only run monthly or quarterly; a notice period over a week; a lock-up; liquidators can't legally hold the token; or no redemption and no market.</Rule>
+<Rule tone="green" needs="all">
+
+- You can redeem in a day or less, and nobody can decide to stop it.
+- There is a way out at once: a $5M sale on exchanges within 1% of NAV, or an instant redemption facility that can pay $5M today.
+- Any liquidator can hold the token.
+
+</Rule>
+<Rule tone="yellow" needs="any">
+
+- Only approved holders can redeem, or the issuer has to approve each time.
+- Settlement takes two to five business days.
+- Redemptions run once a week.
+- You have to give notice of up to a week.
+- There is a daily cap.
+- Only approved liquidators can hold the token.
+- There is no way out at once for $5M.
+- There is no redemption, so selling is the only way out.
+
+</Rule>
+<Rule tone="red" needs="any">
+
+- The issuer can suspend redemptions when it wants.
+- Settlement takes more than five business days.
+- Redemptions only run once a month or once a quarter.
+- You have to give more than a week's notice.
+- There is a lock-up.
+- Liquidators can't legally hold the token.
+- There is no redemption and no market.
+
+</Rule>
 </Rules>
 
-For a curator, the real liquidation window is the exit time, not a few minutes. A rough rule: max LTV ≈ 1 − (worst price drop during the exit time + slippage + liquidation bonus).
+For a lender, the time it takes to liquidate is this exit time, not a few minutes. A rough rule: the most to lend ≈ 1 − (worst price drop during the exit time + loss on the sale + liquidation bonus).
 
 </Category>
+
+<h2 id="ratings">What the ratings mean</h2>
+
+<RatingMeanings />
+
+One red check makes a risk red. If a check can't be made because the fact isn't public, and the answer could make things worse, the risk is unverified. We then show the worst color we could confirm, as in "unverified, at least yellow".
+
+How often data and prices must be updated depends on what the token holds:
+
+| It holds                              | Updated at least                               |
+| ------------------------------------- | ---------------------------------------------- |
+| Treasury bills or a money market fund | Daily                                          |
+| Short-term credit                     | Weekly                                         |
+| Private credit                        | Monthly, with defaults reported as they happen |
+| Real estate                           | Quarterly                                      |
 
 ## Stages
 
 Stages answer one question: how much do you have to trust the issuer? Each stage needs everything in the one before it.
 
-<StageStep stage={0} name="Disclosed">
+<StageRules stage={0}>
 
 - What the token holds is described publicly.
 - The issuer, custodian, administrator and auditor are named.
-- The legal structure (vehicle and jurisdiction) is documented.
-- Smart contracts are verified onchain.
+- The legal structure is documented: the kind of company, and where it is.
+- The source code of its contracts is verified.
 
-</StageStep>
+</StageRules>
 
-<StageStep stage={1} name="Protected">
+<StageRules stage={1}>
 
-- A bankruptcy-remote structure.
-- An independent custodian and administrator.
-- Holdings independently verified, at a pace that fits the asset.
-- Admin powers held by multisigs, never a single key, and documented by the issuer.
-- A documented redemption path with a stated settlement time.
+- The assets are kept apart if the issuer goes bankrupt.
+- The custodian and the administrator are independent.
+- Someone independent verifies the holdings, as often as the type of asset needs.
+- Multisigs hold the special powers, never a single key, and the issuer documents them.
+- There is a documented way to redeem, with a stated settlement time.
 
-</StageStep>
+</StageRules>
 
-<StageStep stage={2} name="Trust-minimized">
+<StageRules stage={2}>
 
-- An independent trustee who can act for holders.
-- Holdings data that anyone can verify cryptographically.
-- Every critical power behind a timelock, so holders can exit first.
-- An exit that works without the issuer: a $5M sell within 1% onchain, and any liquidator can hold the token.
-- Pricing from an independent source: not the issuer's own data, and not written by a single key or the issuer's multisig.
+- An independent trustee can act for holders.
+- Anyone can verify the holdings with cryptographic proof.
+- Every critical power has a waiting period, so holders can leave first.
+- There is a way out without the issuer: a $5M sale onchain within 1% of NAV, and any liquidator can hold the token.
+- The price comes from an independent source: not the issuer's own data, and not written by a single key or the issuer's multisig.
 
-</StageStep>
+</StageRules>
 
-Bankruptcy remoteness and the trustee are legal checks. Until they're assessed, no asset can reach Stage 1, and the asset page says when an asset is held back only by them.
+Bankruptcy protection and the trustee need a legal review. Until then no asset can reach Stage 1, and its page says when only that holds it back.
 
 ## Alerts
 
-We watch every contract in the discovery snapshots, plus SEC filings, LEI records, oracle age and NAV per share.
+We watch every contract we have read, plus SEC filings, company records (LEI), the age of prices, and the value per token.
 
-| Severity | What triggers it |
-|---|---|
-| <Severity level="critical" /> | Upgrades and code changes, upgrade-admin and owner changes, new privileged roles, and core service changes |
-| <Severity level="high" /> | Removed roles; new code versions registered on a factory; Safe signer, threshold, module or guard changes; scheduled timelock or governance calls; pauses; stale oracles; a fall in NAV per share; a lapsed LEI |
-| <Severity level="medium" /> | Freezes and seizures; mints or burns above 1% of supply or $5M; new SEC filings; LEI changes; borrower and lender allowlist changes; oracle delay settings |
-| <Severity level="low" /> | Investor allowlist entries added or removed |
+| Level                         | What raises it                                                                                                                                                                                                     |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| <Severity level="critical" /> | New code, a new owner or upgrade admin, a new special power, or a core contract swapped for another                                                                                                                |
+| <Severity level="high" />     | A power removed; new code registered but not yet in use; a change to a multisig's signers, threshold or add-ons; a scheduled change; a pause; a late price; a fall in the value per token; a lapsed company record |
+| <Severity level="medium" />   | A freeze or seizure; tokens created or destroyed above 1% of supply or $5M; a new SEC filing; a changed company record; borrowers or lenders approved or removed; a price delay setting                            |
+| <Severity level="low" />      | Investors approved or removed                                                                                                                                                                                      |
 
-Each new alert also re-runs discovery for that asset, so its Control tab catches up with the change.
+Each new alert also makes us read that asset's contracts again, so its Control page catches up with the change.
 
-## DeFi exposure
+<h2 id="defi-exposure">Lending markets</h2>
 
-For each asset we list the Morpho and Aave (including Horizon) lending markets that accept it as collateral, with the loan asset, LLTV, the oracle used, collateral supplied and amount borrowed. Markets whose oracle hardcodes the price are flagged.
+For each asset we list the Morpho and Aave markets (including Aave Horizon) that take it as collateral: what you can borrow, the most you can borrow against it (LLTV), the price it goes by, how much is put up and how much is borrowed. We flag markets that always count the token as $1.
 
-## Data
+<h2 id="data">Where the data comes from</h2>
 
-| Kind | Examples | Where it lives |
-|---|---|---|
-| **Curated** | Holdings, providers, audits, redemption terms | `data/assets` and `data/entities` in Git, every fact with a source |
-| **Discovered** | Proxy admins, roles, Safe signers, timelock delays | JSON snapshots in Git, written by the discovery tool |
-| **Live** | Supply, prices, oracle age, DeFi exposure, alerts | Database, refreshed by scheduled jobs |
-| **Measured** | Top holders, DEX sell quotes | `data/measured`, refreshed by `bun framework:measure` |
+| Kind                    | Examples                                                 | Where it lives                                                     |
+| ----------------------- | -------------------------------------------------------- | ------------------------------------------------------------------ |
+| **Researched**          | Holdings, companies involved, audits, redemption terms   | `data/assets` and `data/entities` in Git, every fact with a source |
+| **Read from the chain** | Who holds which power, multisig signers, waiting periods | Snapshots in Git, written by our discovery tool                    |
+| **Live**                | Supply, prices, lending markets, alerts                  | A database, refreshed by scheduled jobs                            |
+| **Measured**            | Largest holders, what a sale on exchanges brings in      | `data/measured`, refreshed by `bun framework:measure`              |
 
-Asset value (AUM) comes from DefiLlama when it tracks the token accurately. Otherwise it is onchain supply × price, summed over the chains we track. Each asset page names the source it used.
+The value of an asset comes from DefiLlama when it tracks the token accurately. Otherwise it is the number of tokens × the price, added up over the chains we track. The Sources page of each asset names which one it is.
 
-## Scope
+<h2 id="scope">What we cover</h2>
 
-v1 covers tokenized Treasury and private-credit assets on EVM chains. Stablecoins, tokenized stocks and non-EVM chains come later.
+Tokenized Treasuries and private credit on Ethereum and other EVM chains. Stablecoins, tokenized stocks and non-EVM chains come later.
 
 ## Principles
 
-<Principles>
-  <Principle n={1} title="No single score.">You see all seven ratings and the stage, so you can tell exactly which part is weak.</Principle>
-  <Principle n={2} title="Asset-class aware.">A T-bill fund and a private credit pool aren't held to the same freshness bar.</Principle>
-  <Principle n={3} title="Unknown is its own state.">If a fact isn't public, the rating says "unverified" rather than guessing.</Principle>
-  <Principle n={4} title="Every rating has evidence.">Each check links to the document, contract or onchain data behind it.</Principle>
-  <Principle n={5} title="Disclosure constraints are context, not a penalty.">Data kept private for a real legal reason is shown as such.</Principle>
-  <Principle n={6} title="Green doesn't mean safe.">Each category describes one kind of risk, not overall quality.</Principle>
-  <Principle n={7} title="Independence.">No issuer pays for a listing or a rating. Issuers may challenge a rating with evidence.</Principle>
-</Principles>
+- **No single score.** You see all seven ratings and the stage, so you can tell exactly which part is weak.
+- **Rules that fit the asset.** A fund of Treasury bills and a pool of private loans aren't held to the same pace.
+- **Unknown is its own answer.** If a fact isn't public, the rating says "unverified" rather than guessing.
+- **Every rating has evidence.** Each check links to the document, contract or onchain data behind it.
+- **A legal reason for secrecy isn't a penalty.** Data kept private for a real legal reason is shown as such.
+- **Green doesn't mean safe.** Each rating covers one kind of risk, not overall quality.
+- **Independence.** No issuer pays for a listing or a rating. Issuers may challenge a rating with evidence.
+
+<h2 id="words">Words we use</h2>
+
+<Words>
+  <Word term="Single key">One wallet, used by one person or program. Whoever has its key can act alone.</Word>
+  <Word term="Multisig">
+    An account that needs several people to agree. In a 3-of-5 multisig, any three of the five signers can act together.
+  </Word>
+  <Word term="Waiting period">
+    A set time between announcing a change and making it, so people can see it coming and leave. Also called a timelock.
+  </Word>
+  <Word term="Redeem">
+    Hand tokens back to the issuer for cash or stablecoins, instead of selling them to someone else.
+  </Word>
+  <Word term="NAV">Net asset value: what the fund's assets are worth, per token.</Word>
+  <Word term="Oracle">A contract that publishes a price for other contracts to use.</Word>
+  <Word term="Collateral">What you put up to borrow. If its price falls too far, it is sold to repay the lender.</Word>
+  <Word term="Liquidator">
+    Whoever buys the collateral of a loan that went bad, and has to be able to sell or redeem it.
+  </Word>
+  <Word term="Bridge">
+    A service that moves tokens between chains. If it fails or is hacked, copies on the other chain can lose their
+    backing.
+  </Word>
+  <Word term="Custodian">The firm that holds the fund's assets.</Word>
+  <Word term="Administrator">The firm that keeps the fund's books and works out its value.</Word>
+</Words>
 
 ## Disclaimer
 

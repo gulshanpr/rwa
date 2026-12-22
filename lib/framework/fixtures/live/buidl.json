@@ -2,7 +2,12 @@
   "asset": "buidl",
   "asOf": "2026-10-11T09:48:23Z",
   "supply": [
-    { "chain": "ethereum", "totalSupply": 195722203.84, "priceUsd": 1, "source": "totalSupply() at block 26168366; price from RedStone BUIDL_FUNDAMENTAL" }
+    {
+      "chain": "ethereum",
+      "totalSupply": 195722203.84,
+      "priceUsd": 1,
+      "source": "totalSupply() at block 26168366; price from RedStone BUIDL_FUNDAMENTAL"
+    }
   ],
   "aum": {
     "usd": 2218171956.83,

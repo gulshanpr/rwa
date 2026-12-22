@@ -73,18 +73,15 @@ export function rateUnderlying(asset: Asset, now: Date): CategoryResult {
     });
     const billsOnly = !items.some((i) => i.type === "government-notes");
     if (u.wamDays.status !== "public" && billsOnly)
-      add("wam", "green", "Short-dated: T-bills, repo and cash all mature within a year.");
+      add("wam", "green", "Short-dated: T-bills, repos and cash all mature within a year.");
     else if (u.wamDays.status !== "public")
-      add("wam", "unknown", "The weighted average maturity isn't published.", { worstCase: "yellow" });
+      add("wam", "unknown", "How soon its debt matures isn't published.", { worstCase: "yellow" });
     else if (u.wamDays.value > SHORT_DATED_DAYS)
-      add(
-        "wam",
-        "yellow",
-        `The weighted average maturity is ${u.wamDays.value} days, so rate moves can cut the price.`,
-        { source: u.wamDays.source },
-      );
+      add("wam", "yellow", `Its debt matures in ${u.wamDays.value} days on average, so rate moves can cut the price.`, {
+        source: u.wamDays.source,
+      });
     else
-      add("wam", "green", `Short-dated: the weighted average maturity is ${u.wamDays.value} days.`, {
+      add("wam", "green", `Short-dated: its debt matures in ${u.wamDays.value} days on average.`, {
         source: u.wamDays.source,
       });
     return rateCategory(
@@ -117,7 +114,10 @@ export function rateUnderlying(asset: Asset, now: Date): CategoryResult {
     add("quality", "red", `Mostly unsecured (${round(secured.value)}% secured) and below investment grade.`, {
       source: secured.source,
     });
-  else add("quality", "unknown", "Credit quality and seniority aren't published.", { worstCase: "red" });
+  else
+    add("quality", "unknown", "How safe the loans are, and who gets paid back first, isn't published.", {
+      worstCase: "red",
+    });
 
   const top = u.largestObligorPct;
   const count = u.obligors;

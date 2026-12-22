@@ -1,8 +1,7 @@
 import { formatDate } from "@/lib/format";
-import { cn } from "@/lib/ui";
 
 const KINDS = {
-  framework: "Framework",
+  framework: "Rules",
   data: "Data",
   alerts: "Alerts",
   site: "Site",
@@ -14,7 +13,7 @@ const slug = (s: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
-/** One dated changelog entry on the timeline. Children are the Markdown list of changes. */
+/** One dated change. Children are the Markdown list of what it did. */
 export function ChangelogEntry({
   date,
   kind,
@@ -30,32 +29,21 @@ export function ChangelogEntry({
   children: React.ReactNode;
 }) {
   return (
-    <section className="relative border-l border-line pb-8 pl-6 last:pb-0 [&>ul]:mb-0">
-      <span
-        aria-hidden
-        className={cn(
-          "absolute top-[7px] -left-[5px] size-[9px] rounded-full ring-4 ring-surface",
-          kind === "framework" ? "bg-accent" : "bg-line-strong",
-        )}
-      />
-      <div className="flex flex-wrap items-center gap-2 text-label text-fg-muted">
+    <section className="grid grid-cols-[minmax(0,1fr)] gap-x-12 border-t border-line-strong py-5 lg:grid-cols-[9rem_minmax(0,1fr)]">
+      <p className="mb-1! text-small text-fg-muted lg:pt-1">
         <time dateTime={date}>{formatDate(date)}</time>
-        <span
-          className={cn(
-            "rounded-[3px] border px-1.5 leading-[18px]",
-            kind === "framework"
-              ? "border-accent/30 bg-accent-soft text-accent"
-              : "border-line bg-subtle text-fg-muted",
-          )}
-        >
+        <span className="lg:block">
+          <span className="lg:hidden">, </span>
           {KINDS[kind]}
           {version && ` ${version}`}
         </span>
+      </p>
+      <div className="max-w-[44rem] min-w-0 [&>ul]:mb-0!">
+        <h2 id={slug(title)} className="m-0! mb-1! border-0! p-0!">
+          {title}
+        </h2>
+        {children}
       </div>
-      <h2 id={slug(title)} className="mt-1! mb-2!">
-        {title}
-      </h2>
-      {children}
     </section>
   );
 }

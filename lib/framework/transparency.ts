@@ -51,6 +51,17 @@ function reportColor(t: ReportTests): Color {
   return t.independent && t.position && t.fresh ? "green" : "yellow";
 }
 
+/** After "Updated": "Updated once a year". */
+const FREQUENCY_TEXT: Record<Frequency, string> = {
+  realtime: "in real time",
+  daily: "daily",
+  weekly: "weekly",
+  monthly: "monthly",
+  quarterly: "quarterly",
+  annual: "once a year",
+  unstated: "on no stated schedule",
+};
+
 const COLOR_ORDER: Record<Color, number> = { green: 0, yellow: 1, red: 2 };
 
 export function bestReport(asset: Asset): Report | undefined {
@@ -75,7 +86,7 @@ const SOURCE_TEXT: Record<Report["dataSource"], string> = {
 };
 
 const GRANULARITY_TEXT: Record<Report["granularity"], string> = {
-  nav: "a single NAV",
+  nav: "one total",
   "asset-class": "a breakdown by asset class",
   position: "every position",
 };
@@ -106,7 +117,7 @@ export function rateTransparency(asset: Asset): CategoryResult {
   add(
     "verified",
     "green",
-    `${best.name}: ${best.verifiability === "cryptographic" ? "cryptographically verifiable" : `a third-party ${best.verifiability}`}.`,
+    `${best.name}: ${best.verifiability === "cryptographic" ? "anyone can verify it cryptographically" : `a third-party ${best.verifiability}`}.`,
     { source },
   );
   if (tests.independent)
@@ -118,14 +129,19 @@ export function rateTransparency(asset: Asset): CategoryResult {
       source,
     });
   if (tests.fresh)
-    add("freshness", "green", `Updated ${best.frequency}, fast enough for ${PROFILE_LABELS[profile]}.`, { source });
+    add(
+      "freshness",
+      "green",
+      `Updated ${FREQUENCY_TEXT[best.frequency]}, fast enough for ${PROFILE_LABELS[profile]}.`,
+      { source },
+    );
   else
     add(
       "freshness",
       "yellow",
       best.frequency === "unstated"
         ? `No update schedule is stated; ${PROFILE_LABELS[profile]} needs at least ${FRESHNESS_TARGET[profile]}.`
-        : `Updated ${best.frequency}, slower than the ${FRESHNESS_TARGET[profile]} that ${PROFILE_LABELS[profile]} needs.`,
+        : `Updated ${FREQUENCY_TEXT[best.frequency]}; ${PROFILE_LABELS[profile]} needs at least ${FRESHNESS_TARGET[profile]}.`,
       { source },
     );
 
