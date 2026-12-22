@@ -28,7 +28,7 @@ if (!slug && !all) {
   process.exit(1);
 }
 
-const catalog = await getCatalog({ includeDrafts: true });
+const catalog = await getCatalog({ includeDrafts: true, prefer: "db" });
 const assets = catalog.assets.filter((a) => all || a.slug === slug);
 if (assets.length === 0) {
   console.error(`No asset "${slug}" in the ${catalog.source === "db" ? "database" : "data/assets/ files"}.`);

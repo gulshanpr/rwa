@@ -227,7 +227,7 @@ No code, no files. This is the acceptance test for the migration: **add syrupUSD
 
 | Area | Change |
 |---|---|
-| `lib/catalog.ts` (done) | `getCatalog()` returns assets, entities and latest approved snapshots from Postgres, or from the files when there is no database, the tables are empty, or the query fails. `lib/data.ts` stays as the file reader. Pages use the existing ISR (`revalidate = 300`), so a database edit shows within 5 minutes |
+| `lib/catalog.ts` (done) | `getCatalog()` returns assets, entities and latest approved snapshots from the files, or from Postgres with `CATALOG_SOURCE=db` or `prefer: "db"` (falling back to the files when the tables are empty or the query fails). `lib/data.ts` stays as the file reader. The site and worker use the files: one catalog load from Postgres is about 0.6 MB of Neon transfer, and doing it on every page render used most of the monthly allowance. A database edit shows after `bun rwa export` and a deploy |
 | `lib/live-store.ts` | Drop the JSON fallback once the deployed site always has a database |
 | Admin actions (step 4) | Server Actions that write rows, then refresh the affected pages. Instant refresh needs either `revalidatePath` or moving to `'use cache'` + `cacheTag("asset:<slug>")` + `updateTag`, which requires `cacheComponents: true` |
 | `discovery/` | Keep `context.ts`, `rpc.ts`, `sources.ts`, `powers.ts`. Add `template.ts` (zod schema for templates) and `interpret.ts`. `handlers/*.ts` become templates and are deleted once their output matches |
@@ -255,5 +255,5 @@ Each step leaves the site working.
 |---|---|---|---|
 | Postgres for editing, Git as a synced copy | Forms, gap reports, history queries, and PR review and `git log` are kept | Two copies that can drift | `bun rwa check`, import on merge, export on admin edit |
 | Templates as data, not code | New assets need no code; templates are shared across a platform | Type checking and editor support for handler logic | zod schema for templates, dry-run with warnings, golden tests per template |
-| Site reads from the database | Edits show without a redeploy | The site depends on the database being up | ISR keeps the last good render, and `getCatalog()` falls back to the Git copy on a query error |
+| Site reads the catalog from the Git copy; only live data and alerts come from the database | Low Neon transfer, and facts stay up when the database is down | A database edit needs an export and a deploy; live data can be an hour old | `catalog-sync` imports every merge; `lib/site-live.ts` shares one cached copy across pages and keeps the last good one when a read fails |
 | One admin account | Simple | No multi-curator workflow yet | `entered_by` and `reviewed_by` columns are there for when contributors join |

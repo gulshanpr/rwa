@@ -11,15 +11,13 @@ export function hasDatabase(): boolean {
 }
 
 /**
- * Whether site pages read Postgres (catalog, live data, alerts) or the Git copy under data/.
- * A production build reads the Git copy: it is reproducible from the commit, cannot fail because
- * Postgres holds data imported by another branch, and avoids one full database load per prerendered
- * page. Pages still use the database at runtime through ISR. `CATALOG_SOURCE=files|db` overrides this.
+ * Whether the catalog is read from Postgres or from the Git copy under data/ and discovered/.
+ * The site and the worker read the Git copy: it ships with every deploy, catalog-sync keeps Postgres
+ * identical to it, and one load from Postgres costs about 0.6 MB of Neon's monthly transfer allowance.
+ * Tools that need what only Postgres has (drafts) prefer "db". `CATALOG_SOURCE=files|db` overrides both.
  */
-export function readsFromDatabase(): boolean {
-  if (process.env.CATALOG_SOURCE === "files") return false;
-  if (process.env.CATALOG_SOURCE === "db") return hasDatabase();
-  return process.env.NEXT_PHASE !== "phase-production-build" && hasDatabase();
+export function readsFromDatabase(prefer: "files" | "db" = "files"): boolean {
+  return (process.env.CATALOG_SOURCE || prefer) === "db" && hasDatabase();
 }
 
 export function getDb(): Db {
