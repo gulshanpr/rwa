@@ -1,6 +1,6 @@
 {
   "asset": "falconx",
-  "block": 26190113,
+  "block": 26713857,
   "chain": "ethereum",
   "contracts": {
     "0x17E9Ab2992dfecBe779a06A92a6cDB9fE6aEeEf3": {
@@ -24,7 +24,7 @@
         {
           "holder": "0x433D5B175148dA32Ffe1e1A37a939E1b7e79be4d",
           "power": "set-price",
-          "via": "IdleCreditVault.setApr, setAprs, setAprsWithBuffer · only the vault, which the operator drives at epoch stop"
+          "via": "IdleCreditVault.setAprs, setAprsWithBuffer · only the vault, which the operator drives at epoch stop"
         },
         {
           "holder": "0xFb3bD022D5DAcF95eE28a6B07825D4Ff9C5b3814",
@@ -39,7 +39,7 @@
       ],
       "proxy": {
         "admin": "0x9438904ABC7d8944A6E2A89671fEf51C629af351",
-        "implementation": "0xBBA97a1ca6D4966870CBE9F032Ae9c6E6546d2ee",
+        "implementation": "0x40eeaff2421CeEF815E654FdCFD0a274137CDE1e",
         "type": "eip1967"
       },
       "role": "service",
@@ -116,7 +116,7 @@
       ],
       "proxy": {
         "admin": "0x9438904ABC7d8944A6E2A89671fEf51C629af351",
-        "implementation": "0x67F839a44E8B6d2CD403d9cB14f3862F2b85E9f8",
+        "implementation": "0xBEbFC61f871555F846D1f9AdEFFB9f9D80D13422",
         "type": "eip1967"
       },
       "role": "service",
@@ -204,5 +204,5 @@
       "kind": "eoa"
     }
   },
-  "timestamp": "2026-10-14T10:22:23Z"
+  "timestamp": "2026-12-26T10:13:23Z"
 }
