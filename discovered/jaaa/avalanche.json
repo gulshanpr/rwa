@@ -1,87 +1,30 @@
 {
   "asset": "jaaa",
-  "block": 98623704,
+  "block": 104131549,
   "chain": "avalanche",
   "contracts": {
-    "0x12a110cE5f0FC871cC72Bc7ECaF35cf39DD0f43e": {
-      "name": "BalanceSheet",
-      "permissions": [
-        {
-          "holder": "0x7Ed48C31f2fdC40d37407cBaBf0870B2b688368f",
-          "power": "admin",
-          "via": "BalanceSheet.updateManager · auth (wards)"
-        },
-        {
-          "holder": "0x97cc7e9Dafdd725Cc23B25eeBC93c4384B4Fe30A",
-          "power": "admin",
-          "via": "BalanceSheet.updateManager · auth (wards)"
-        },
-        {
-          "holder": "0xf837a22883e004f705E0D7e1deE08e295Df30B27",
-          "power": "admin",
-          "via": "BalanceSheet.updateManager · auth (wards)"
-        },
-        {
-          "holder": "0xF48256AbDDf96EcDDc4B3DbD23E8C1921f9761Ae",
-          "power": "allocate",
-          "via": "BalanceSheet.withdraw, deposit · isManager(pool 281474976710663), moves pool escrow assets"
-        },
-        {
-          "holder": "0xF48256AbDDf96EcDDc4B3DbD23E8C1921f9761Ae",
-          "power": "burn-from",
-          "via": "BalanceSheet.revoke · isManager(pool 281474976710663)"
-        },
-        {
-          "holder": "0xF48256AbDDf96EcDDc4B3DbD23E8C1921f9761Ae",
-          "power": "force-transfer",
-          "via": "BalanceSheet.transferSharesFrom · isManager(pool 281474976710663)"
-        },
-        {
-          "holder": "0xF48256AbDDf96EcDDc4B3DbD23E8C1921f9761Ae",
-          "power": "mint",
-          "via": "BalanceSheet.issue · isManager(pool 281474976710663)"
-        },
-        {
-          "holder": "0xF48256AbDDf96EcDDc4B3DbD23E8C1921f9761Ae",
-          "power": "set-price",
-          "via": "BalanceSheet.overridePricePoolPerShare, overridePricePoolPerAsset · isManager(pool 281474976710663), within one transaction"
-        }
-      ],
-      "role": "service",
-      "verified": true
-    },
-    "0x3C5E7B28c4fF6F0bc8d9A9587992E96401e680A7": {
+    "0x0174CCa4BcCA1B48939b6Eb35B99957aDA2E395D": {
       "name": "FullRestrictions",
       "permissions": [
         {
-          "holder": "0x7Ed48C31f2fdC40d37407cBaBf0870B2b688368f",
-          "power": "admin",
-          "via": "FullRestrictions.deny, rely · auth (wards)"
-        },
-        {
-          "holder": "0xEC3582fcDc34078a4B7a8c75a5a3AE46f48525aB",
+          "holder": "0x40528a15450A9347E4459cdcE8fa79EF08EeD4b4",
           "power": "admin",
           "via": "FullRestrictions.deny, rely · auth (wards)"
         },
         {
           "holder": "0x7Ed48C31f2fdC40d37407cBaBf0870B2b688368f",
-          "power": "freeze",
-          "via": "FullRestrictions.updateRestriction · auth (wards)"
+          "power": "admin",
+          "via": "FullRestrictions.deny, rely · auth (wards)"
         },
         {
-          "holder": "0xEC3582fcDc34078a4B7a8c75a5a3AE46f48525aB",
+          "holder": "0x40528a15450A9347E4459cdcE8fa79EF08EeD4b4",
           "power": "freeze",
           "via": "FullRestrictions.updateRestriction · auth (wards)"
         },
         {
           "holder": "0x7Ed48C31f2fdC40d37407cBaBf0870B2b688368f",
-          "power": "set-compliance",
-          "via": "FullRestrictions.trustedCall · auth (wards)"
-        },
-        {
-          "holder": "0xEC3582fcDc34078a4B7a8c75a5a3AE46f48525aB",
-          "power": "set-compliance",
-          "via": "FullRestrictions.trustedCall · auth (wards)"
+          "power": "freeze",
+          "via": "FullRestrictions.updateRestriction · auth (wards)"
         }
       ],
       "role": "service",
@@ -91,7 +34,7 @@
       "name": "ShareToken",
       "permissions": [
         {
-          "holder": "0x12a110cE5f0FC871cC72Bc7ECaF35cf39DD0f43e",
+          "holder": "0x40528a15450A9347E4459cdcE8fa79EF08EeD4b4",
           "power": "admin",
           "via": "ShareToken.deny, rely · auth (wards)"
         },
@@ -101,12 +44,7 @@
           "via": "ShareToken.deny, rely · auth (wards)"
         },
         {
-          "holder": "0xEC3582fcDc34078a4B7a8c75a5a3AE46f48525aB",
-          "power": "admin",
-          "via": "ShareToken.deny, rely · auth (wards)"
-        },
-        {
-          "holder": "0x12a110cE5f0FC871cC72Bc7ECaF35cf39DD0f43e",
+          "holder": "0x40528a15450A9347E4459cdcE8fa79EF08EeD4b4",
           "power": "burn-from",
           "via": "ShareToken.burn · auth (wards)"
         },
@@ -116,12 +54,7 @@
           "via": "ShareToken.burn · auth (wards)"
         },
         {
-          "holder": "0xEC3582fcDc34078a4B7a8c75a5a3AE46f48525aB",
-          "power": "burn-from",
-          "via": "ShareToken.burn · auth (wards)"
-        },
-        {
-          "holder": "0x12a110cE5f0FC871cC72Bc7ECaF35cf39DD0f43e",
+          "holder": "0x40528a15450A9347E4459cdcE8fa79EF08EeD4b4",
           "power": "force-transfer",
           "via": "ShareToken.authTransferFrom · auth (wards)"
         },
@@ -131,12 +64,7 @@
           "via": "ShareToken.authTransferFrom · auth (wards)"
         },
         {
-          "holder": "0xEC3582fcDc34078a4B7a8c75a5a3AE46f48525aB",
-          "power": "force-transfer",
-          "via": "ShareToken.authTransferFrom · auth (wards)"
-        },
-        {
-          "holder": "0x12a110cE5f0FC871cC72Bc7ECaF35cf39DD0f43e",
+          "holder": "0x40528a15450A9347E4459cdcE8fa79EF08EeD4b4",
           "power": "mint",
           "via": "ShareToken.mint · auth (wards)"
         },
@@ -146,22 +74,12 @@
           "via": "ShareToken.mint · auth (wards)"
         },
         {
-          "holder": "0xEC3582fcDc34078a4B7a8c75a5a3AE46f48525aB",
-          "power": "mint",
-          "via": "ShareToken.mint · auth (wards)"
-        },
-        {
-          "holder": "0x12a110cE5f0FC871cC72Bc7ECaF35cf39DD0f43e",
+          "holder": "0x40528a15450A9347E4459cdcE8fa79EF08EeD4b4",
           "power": "set-compliance",
           "via": "ShareToken.file · auth (wards)"
         },
         {
           "holder": "0x7Ed48C31f2fdC40d37407cBaBf0870B2b688368f",
-          "power": "set-compliance",
-          "via": "ShareToken.file · auth (wards)"
-        },
-        {
-          "holder": "0xEC3582fcDc34078a4B7a8c75a5a3AE46f48525aB",
           "power": "set-compliance",
           "via": "ShareToken.file · auth (wards)"
         }
@@ -183,17 +101,17 @@
           "via": "ProtocolGuardian.pause · onlySafeOrOwner: the Safe or any one of its owners"
         },
         {
-          "holder": "0x4d47a7a89478745200Bd51c26bA87664538Df541",
-          "power": "pause",
-          "via": "ProtocolGuardian.pause · onlySafeOrOwner: the Safe or any one of its owners"
-        },
-        {
           "holder": "0x5e7A86178252Aeae9cBDa30f9C342c71799A3EE1",
           "power": "pause",
           "via": "ProtocolGuardian.pause · onlySafeOrOwner: the Safe or any one of its owners"
         },
         {
           "holder": "0x701Da7A0c8ee46521955CC29D32943d47E2c02b9",
+          "power": "pause",
+          "via": "ProtocolGuardian.pause · onlySafeOrOwner: the Safe or any one of its owners"
+        },
+        {
+          "holder": "0x9665D127Dc5b72BC00E06C97c3A3c6813f184E24",
           "power": "pause",
           "via": "ProtocolGuardian.pause · onlySafeOrOwner: the Safe or any one of its owners"
         },
@@ -213,7 +131,7 @@
           "via": "ProtocolGuardian.pause · onlySafeOrOwner: the Safe or any one of its owners"
         },
         {
-          "holder": "0xd55114BfE98a2ca16202Aa741BeE571765292616",
+          "holder": "0xBe6B03a6F5A022861d40343c5670B6dB3E703421",
           "power": "pause",
           "via": "ProtocolGuardian.pause · onlySafeOrOwner: the Safe or any one of its owners"
         },
@@ -234,25 +152,13 @@
     "0x080001dBE12fA46A1d7C03fa0Cbf1839E367F155": {
       "kind": "eoa"
     },
-    "0x12a110cE5f0FC871cC72Bc7ECaF35cf39DD0f43e": {
-      "controllers": [
-        "0x7Bf090B97f896fB77e852CC98aa52A8Cb7DC02eC",
-        "0xCEb7eD5d5B3bAD3088f6A1697738B60d829635c6",
-        "0xF48256AbDDf96EcDDc4B3DbD23E8C1921f9761Ae"
-      ],
-      "kind": "contract",
-      "name": "BalanceSheet"
-    },
-    "0x4d47a7a89478745200Bd51c26bA87664538Df541": {
-      "kind": "eoa"
+    "0x40528a15450A9347E4459cdcE8fa79EF08EeD4b4": {
+      "kind": "contract-unknown"
     },
     "0x5e7A86178252Aeae9cBDa30f9C342c71799A3EE1": {
       "kind": "eoa"
     },
     "0x701Da7A0c8ee46521955CC29D32943d47E2c02b9": {
-      "kind": "eoa"
-    },
-    "0x7Bf090B97f896fB77e852CC98aa52A8Cb7DC02eC": {
       "kind": "eoa"
     },
     "0x7Ed48C31f2fdC40d37407cBaBf0870B2b688368f": {
@@ -261,6 +167,9 @@
       ],
       "kind": "contract",
       "name": "Root"
+    },
+    "0x9665D127Dc5b72BC00E06C97c3A3c6813f184E24": {
+      "kind": "eoa"
     },
     "0x9711730060C73Ee7Fcfe1890e8A0993858a7D225": {
       "kind": "safe",
@@ -271,22 +180,17 @@
         "0x701Da7A0c8ee46521955CC29D32943d47E2c02b9",
         "0x5e7A86178252Aeae9cBDa30f9C342c71799A3EE1",
         "0xE9441B34f71659cCA2bfE90d98ee0e57D9CAD28F",
-        "0x4d47a7a89478745200Bd51c26bA87664538Df541",
+        "0xBe6B03a6F5A022861d40343c5670B6dB3E703421",
         "0x080001dBE12fA46A1d7C03fa0Cbf1839E367F155",
-        "0xd55114BfE98a2ca16202Aa741BeE571765292616",
+        "0x9665D127Dc5b72BC00E06C97c3A3c6813f184E24",
         "0x9eDec77dd2651Ce062ab17e941347018AD4eAEA9"
       ],
-      "threshold": 4
-    },
-    "0x97cc7e9Dafdd725Cc23B25eeBC93c4384B4Fe30A": {
-      "controllers": [
-        "0x7Bf090B97f896fB77e852CC98aa52A8Cb7DC02eC",
-        "0xCEb7eD5d5B3bAD3088f6A1697738B60d829635c6"
-      ],
-      "kind": "contract",
-      "name": "MessageProcessor"
+      "threshold": 5
     },
     "0x9eDec77dd2651Ce062ab17e941347018AD4eAEA9": {
+      "kind": "eoa"
+    },
+    "0xBe6B03a6F5A022861d40343c5670B6dB3E703421": {
       "kind": "eoa"
     },
     "0xCEb7eD5d5B3bAD3088f6A1697738B60d829635c6": {
@@ -300,22 +204,6 @@
     "0xE9441B34f71659cCA2bfE90d98ee0e57D9CAD28F": {
       "kind": "eoa"
     },
-    "0xEC3582fcDc34078a4B7a8c75a5a3AE46f48525aB": {
-      "controllers": [
-        "0x7Bf090B97f896fB77e852CC98aa52A8Cb7DC02eC",
-        "0xCEb7eD5d5B3bAD3088f6A1697738B60d829635c6"
-      ],
-      "kind": "contract",
-      "name": "Spoke"
-    },
-    "0xF48256AbDDf96EcDDc4B3DbD23E8C1921f9761Ae": {
-      "controllers": [
-        "0x7Bf090B97f896fB77e852CC98aa52A8Cb7DC02eC",
-        "0xCEb7eD5d5B3bAD3088f6A1697738B60d829635c6"
-      ],
-      "kind": "contract",
-      "name": "AsyncRequestManager"
-    },
     "0xb307f0b2eDdB84EF63f3F9dc99a3A1a66D68EB3a": {
       "kind": "safe",
       "modules": [],
@@ -324,18 +212,7 @@
         "0xd757D6A02cD5af9AEF163D7eB8034f75ac22B553"
       ],
       "threshold": 1
-    },
-    "0xd55114BfE98a2ca16202Aa741BeE571765292616": {
-      "kind": "eoa"
-    },
-    "0xf837a22883e004f705E0D7e1deE08e295Df30B27": {
-      "controllers": [
-        "0x7Bf090B97f896fB77e852CC98aa52A8Cb7DC02eC",
-        "0xCEb7eD5d5B3bAD3088f6A1697738B60d829635c6"
-      ],
-      "kind": "contract",
-      "name": "MessageDispatcher"
     }
   },
-  "timestamp": "2026-10-26T17:27:27Z"
+  "timestamp": "2026-12-26T10:16:10Z"
 }
