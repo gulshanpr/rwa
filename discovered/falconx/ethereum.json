@@ -1,6 +1,6 @@
 {
   "asset": "falconx",
-  "block": 26190113,
+  "block": 26763977,
   "chain": "ethereum",
   "contracts": {
     "0x17E9Ab2992dfecBe779a06A92a6cDB9fE6aEeEf3": {
@@ -24,7 +24,7 @@
         {
           "holder": "0x433D5B175148dA32Ffe1e1A37a939E1b7e79be4d",
           "power": "set-price",
-          "via": "IdleCreditVault.setApr, setAprs, setAprsWithBuffer · only the vault, which the operator drives at epoch stop"
+          "via": "IdleCreditVault.setAprs, setAprsWithBuffer · only the vault, which the operator drives at epoch stop"
         },
         {
           "holder": "0xFb3bD022D5DAcF95eE28a6B07825D4Ff9C5b3814",
@@ -39,7 +39,7 @@
       ],
       "proxy": {
         "admin": "0x9438904ABC7d8944A6E2A89671fEf51C629af351",
-        "implementation": "0xBBA97a1ca6D4966870CBE9F032Ae9c6E6546d2ee",
+        "implementation": "0x40eeaff2421CeEF815E654FdCFD0a274137CDE1e",
         "type": "eip1967"
       },
       "role": "service",
@@ -69,14 +69,14 @@
           "via": "IdleCDOEpochVariant._setLimit · _checkOnlyOwner() (owner)"
         },
         {
+          "holder": "0x05f1Ccbfc74Af90723b5bf326e12A45678d7547F",
+          "power": "set-price",
+          "via": "IdleCDOEpochVariant.writeOffDeposit · borrower, and only while an epoch is running"
+        },
+        {
           "holder": "0x1fb0f3602F52e2420aCff5CF04DBfDE96378Df58",
           "power": "set-price",
           "via": "IdleCDOEpochVariant.startEpoch, stopEpoch, stopEpochWithDuration · owner or the strategy manager's operator. stopEpoch sets the interest and therefore priceAA"
-        },
-        {
-          "holder": "0xc08f538b079BE6EdFb6594985e8b93784f41A2C6",
-          "power": "set-price",
-          "via": "IdleCDOEpochVariant.writeOffDeposit · borrower, and only while an epoch is running"
         },
         {
           "holder": "0xFb3bD022D5DAcF95eE28a6B07825D4Ff9C5b3814",
@@ -116,7 +116,7 @@
       ],
       "proxy": {
         "admin": "0x9438904ABC7d8944A6E2A89671fEf51C629af351",
-        "implementation": "0x67F839a44E8B6d2CD403d9cB14f3862F2b85E9f8",
+        "implementation": "0xBEbFC61f871555F846D1f9AdEFFB9f9D80D13422",
         "type": "eip1967"
       },
       "role": "service",
@@ -158,6 +158,9 @@
     }
   },
   "holders": {
+    "0x05f1Ccbfc74Af90723b5bf326e12A45678d7547F": {
+      "kind": "eoa"
+    },
     "0x1fb0f3602F52e2420aCff5CF04DBfDE96378Df58": {
       "kind": "eoa"
     },
@@ -199,10 +202,7 @@
         "0x1504d6b71321E628516C4c7f3FD5f6c3F4BF67B7"
       ],
       "threshold": 3
-    },
-    "0xc08f538b079BE6EdFb6594985e8b93784f41A2C6": {
-      "kind": "eoa"
     }
   },
-  "timestamp": "2026-10-14T10:22:23Z"
+  "timestamp": "2027-01-02T10:32:47Z"
 }

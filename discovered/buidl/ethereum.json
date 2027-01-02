@@ -1,6 +1,6 @@
 {
   "asset": "buidl",
-  "block": 26168531,
+  "block": 26763975,
   "chain": "ethereum",
   "contracts": {
     "0x008075B22bEc05C7D0fb789e3420b76056D76cab": {
@@ -46,27 +46,12 @@
       "verified": true
     },
     "0x07A1EBFb9a9A421249DDC71Bddb8860cc077E3a9": {
-      "name": "ComplianceServiceRegulated (service 8)",
+      "name": "ComplianceService (service 8)",
       "permissions": [
         {
           "holder": "0xe01605f6b6dC593b7d2917F4a0940db2A625b09e",
           "power": "admin",
-          "via": "ComplianceServiceRegulated.renounceOwnership, transferOwnership · onlyOwner (contract owner)"
-        },
-        {
-          "holder": "0xe01605f6b6dC593b7d2917F4a0940db2A625b09e",
-          "power": "admin",
-          "via": "ComplianceServiceRegulated.setDSService · onlyMaster (MASTER or contract owner)"
-        },
-        {
-          "holder": "0xe01605f6b6dC593b7d2917F4a0940db2A625b09e",
-          "power": "admin",
           "via": "Proxy.setOwner · proxy owner"
-        },
-        {
-          "holder": "0xe01605f6b6dC593b7d2917F4a0940db2A625b09e",
-          "power": "set-compliance",
-          "via": "ComplianceServiceRegulated.setAccreditedInvestorsCount, setEURetailInvestorsCount, setJPInvestorsCount +3 more · onlyMasterOrTBEOmnibus (MASTER or contract owner)"
         },
         {
           "holder": "0xe01605f6b6dC593b7d2917F4a0940db2A625b09e",
@@ -76,11 +61,11 @@
       ],
       "proxy": {
         "admin": "0xe01605f6b6dC593b7d2917F4a0940db2A625b09e",
-        "implementation": "0x53a8A0532592992533323ab9a45A591ac3b56076",
+        "implementation": "0x4A5B5B0d828DA5C1562de6A6e4cddfAaF3a66d2C",
         "type": "custom"
       },
       "role": "service",
-      "verified": true
+      "verified": false
     },
     "0x090F220fa6BAA22bE107971acf8963546C4Da366": {
       "name": "TokenIssuer (service 512)",
@@ -101,11 +86,6 @@
           "via": "TokenIssuer.setDSService · onlyMaster (MASTER or contract owner)"
         },
         {
-          "holder": "0x008075B22bEc05C7D0fb789e3420b76056D76cab",
-          "power": "mint",
-          "via": "TokenIssuer.issueTokens · onlyIssuerOrAbove (ISSUER, MASTER)"
-        },
-        {
           "holder": "0x090F220fa6BAA22bE107971acf8963546C4Da366",
           "power": "mint",
           "via": "TokenIssuer.issueTokens · onlyIssuerOrAbove (ISSUER, MASTER)"
@@ -122,21 +102,6 @@
         },
         {
           "holder": "0x5072Ed40EBa6bE38C2370cAD1Cb1df0202924e53",
-          "power": "mint",
-          "via": "TokenIssuer.issueTokens · onlyIssuerOrAbove (ISSUER, MASTER)"
-        },
-        {
-          "holder": "0x59a100BCc70649485422670dC697B64BD1c6e6c1",
-          "power": "mint",
-          "via": "TokenIssuer.issueTokens · onlyIssuerOrAbove (ISSUER, MASTER)"
-        },
-        {
-          "holder": "0xB14A49978Cb3AD7903208F67a0bC9b9b93AC2fA1",
-          "power": "mint",
-          "via": "TokenIssuer.issueTokens · onlyIssuerOrAbove (ISSUER, MASTER)"
-        },
-        {
-          "holder": "0xD75c86c3e3761e2B2A7960aFb670850923899473",
           "power": "mint",
           "via": "TokenIssuer.issueTokens · onlyIssuerOrAbove (ISSUER, MASTER)"
         },
@@ -256,212 +221,17 @@
         },
         {
           "holder": "0xe01605f6b6dC593b7d2917F4a0940db2A625b09e",
-          "power": "admin",
-          "via": "RegistryService.renounceOwnership, transferOwnership · onlyOwner (contract owner)"
-        },
-        {
-          "holder": "0xe01605f6b6dC593b7d2917F4a0940db2A625b09e",
-          "power": "admin",
-          "via": "RegistryService.setDSService · onlyMaster (MASTER or contract owner)"
-        },
-        {
-          "holder": "0x008075B22bEc05C7D0fb789e3420b76056D76cab",
-          "power": "set-compliance",
-          "via": "RegistryService.addOmnibusWallet, removeOmnibusWallet · onlyIssuerOrAbove (ISSUER, MASTER)"
-        },
-        {
-          "holder": "0x008075B22bEc05C7D0fb789e3420b76056D76cab",
-          "power": "set-compliance",
-          "via": "RegistryService.addWallet, registerInvestor, removeInvestor +3 more · onlyExchangeOrAbove (EXCHANGE, ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0x008075B22bEc05C7D0fb789e3420b76056D76cab",
-          "power": "set-compliance",
-          "via": "RegistryService.updateInvestor · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0x090F220fa6BAA22bE107971acf8963546C4Da366",
-          "power": "set-compliance",
-          "via": "RegistryService.addOmnibusWallet, removeOmnibusWallet · onlyIssuerOrAbove (ISSUER, MASTER)"
-        },
-        {
-          "holder": "0x090F220fa6BAA22bE107971acf8963546C4Da366",
-          "power": "set-compliance",
-          "via": "RegistryService.addWallet, registerInvestor, removeInvestor +3 more · onlyExchangeOrAbove (EXCHANGE, ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0x090F220fa6BAA22bE107971acf8963546C4Da366",
-          "power": "set-compliance",
-          "via": "RegistryService.updateInvestor · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0x103b907c2278CC0a51Ac5e700b84Da9bFd65B1D1",
-          "power": "set-compliance",
-          "via": "RegistryService.addOmnibusWallet, removeOmnibusWallet · onlyIssuerOrAbove (ISSUER, MASTER)"
-        },
-        {
-          "holder": "0x103b907c2278CC0a51Ac5e700b84Da9bFd65B1D1",
-          "power": "set-compliance",
-          "via": "RegistryService.addWallet, registerInvestor, removeInvestor +3 more · onlyExchangeOrAbove (EXCHANGE, ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0x103b907c2278CC0a51Ac5e700b84Da9bFd65B1D1",
-          "power": "set-compliance",
-          "via": "RegistryService.updateInvestor · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0x1E5d83Ff1a6d32C53F25937664c53E9B57E37021",
-          "power": "set-compliance",
-          "via": "RegistryService.addOmnibusWallet, removeOmnibusWallet · onlyIssuerOrAbove (ISSUER, MASTER)"
-        },
-        {
-          "holder": "0x1E5d83Ff1a6d32C53F25937664c53E9B57E37021",
-          "power": "set-compliance",
-          "via": "RegistryService.addWallet, registerInvestor, removeInvestor +3 more · onlyExchangeOrAbove (EXCHANGE, ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0x1E5d83Ff1a6d32C53F25937664c53E9B57E37021",
-          "power": "set-compliance",
-          "via": "RegistryService.updateInvestor · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0x5072Ed40EBa6bE38C2370cAD1Cb1df0202924e53",
-          "power": "set-compliance",
-          "via": "RegistryService.addOmnibusWallet, removeOmnibusWallet · onlyIssuerOrAbove (ISSUER, MASTER)"
-        },
-        {
-          "holder": "0x5072Ed40EBa6bE38C2370cAD1Cb1df0202924e53",
-          "power": "set-compliance",
-          "via": "RegistryService.addWallet, registerInvestor, removeInvestor +3 more · onlyExchangeOrAbove (EXCHANGE, ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0x5072Ed40EBa6bE38C2370cAD1Cb1df0202924e53",
-          "power": "set-compliance",
-          "via": "RegistryService.updateInvestor · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0x59a100BCc70649485422670dC697B64BD1c6e6c1",
-          "power": "set-compliance",
-          "via": "RegistryService.addOmnibusWallet, removeOmnibusWallet · onlyIssuerOrAbove (ISSUER, MASTER)"
-        },
-        {
-          "holder": "0x59a100BCc70649485422670dC697B64BD1c6e6c1",
-          "power": "set-compliance",
-          "via": "RegistryService.addWallet, registerInvestor, removeInvestor +3 more · onlyExchangeOrAbove (EXCHANGE, ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0x59a100BCc70649485422670dC697B64BD1c6e6c1",
-          "power": "set-compliance",
-          "via": "RegistryService.updateInvestor · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0xA9994621F1c3EE59846Df756488229E8efDCB8bf",
-          "power": "set-compliance",
-          "via": "RegistryService.addWallet, registerInvestor, removeInvestor +3 more · onlyExchangeOrAbove (EXCHANGE, ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0xA9994621F1c3EE59846Df756488229E8efDCB8bf",
-          "power": "set-compliance",
-          "via": "RegistryService.updateInvestor · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0xB14A49978Cb3AD7903208F67a0bC9b9b93AC2fA1",
-          "power": "set-compliance",
-          "via": "RegistryService.addOmnibusWallet, removeOmnibusWallet · onlyIssuerOrAbove (ISSUER, MASTER)"
-        },
-        {
-          "holder": "0xB14A49978Cb3AD7903208F67a0bC9b9b93AC2fA1",
-          "power": "set-compliance",
-          "via": "RegistryService.addWallet, registerInvestor, removeInvestor +3 more · onlyExchangeOrAbove (EXCHANGE, ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0xB14A49978Cb3AD7903208F67a0bC9b9b93AC2fA1",
-          "power": "set-compliance",
-          "via": "RegistryService.updateInvestor · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0xD75c86c3e3761e2B2A7960aFb670850923899473",
-          "power": "set-compliance",
-          "via": "RegistryService.addOmnibusWallet, removeOmnibusWallet · onlyIssuerOrAbove (ISSUER, MASTER)"
-        },
-        {
-          "holder": "0xD75c86c3e3761e2B2A7960aFb670850923899473",
-          "power": "set-compliance",
-          "via": "RegistryService.addWallet, registerInvestor, removeInvestor +3 more · onlyExchangeOrAbove (EXCHANGE, ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0xD75c86c3e3761e2B2A7960aFb670850923899473",
-          "power": "set-compliance",
-          "via": "RegistryService.updateInvestor · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0xe01605f6b6dC593b7d2917F4a0940db2A625b09e",
-          "power": "set-compliance",
-          "via": "RegistryService.addOmnibusWallet, removeOmnibusWallet · onlyIssuerOrAbove (ISSUER, MASTER)"
-        },
-        {
-          "holder": "0xe01605f6b6dC593b7d2917F4a0940db2A625b09e",
-          "power": "set-compliance",
-          "via": "RegistryService.addWallet, registerInvestor, removeInvestor +3 more · onlyExchangeOrAbove (EXCHANGE, ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0xe01605f6b6dC593b7d2917F4a0940db2A625b09e",
-          "power": "set-compliance",
-          "via": "RegistryService.updateInvestor · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0xE9d419D61935bB511DD6b59c495CA16d5E084E76",
-          "power": "set-compliance",
-          "via": "RegistryService.addOmnibusWallet, removeOmnibusWallet · onlyIssuerOrAbove (ISSUER, MASTER)"
-        },
-        {
-          "holder": "0xE9d419D61935bB511DD6b59c495CA16d5E084E76",
-          "power": "set-compliance",
-          "via": "RegistryService.addWallet, registerInvestor, removeInvestor +3 more · onlyExchangeOrAbove (EXCHANGE, ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0xE9d419D61935bB511DD6b59c495CA16d5E084E76",
-          "power": "set-compliance",
-          "via": "RegistryService.updateInvestor · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0xf33675685C8Ee774c7f5655C93AfEdC7B9818EcD",
-          "power": "set-compliance",
-          "via": "RegistryService.addWallet, registerInvestor, removeInvestor +3 more · onlyExchangeOrAbove (EXCHANGE, ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0xf33675685C8Ee774c7f5655C93AfEdC7B9818EcD",
-          "power": "set-compliance",
-          "via": "RegistryService.updateInvestor · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0xFC4392dA2C4A3090431Fb87F4F7De63BC6885644",
-          "power": "set-compliance",
-          "via": "RegistryService.addOmnibusWallet, removeOmnibusWallet · onlyIssuerOrAbove (ISSUER, MASTER)"
-        },
-        {
-          "holder": "0xFC4392dA2C4A3090431Fb87F4F7De63BC6885644",
-          "power": "set-compliance",
-          "via": "RegistryService.addWallet, registerInvestor, removeInvestor +3 more · onlyExchangeOrAbove (EXCHANGE, ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0xFC4392dA2C4A3090431Fb87F4F7De63BC6885644",
-          "power": "set-compliance",
-          "via": "RegistryService.updateInvestor · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0xe01605f6b6dC593b7d2917F4a0940db2A625b09e",
           "power": "upgrade",
           "via": "Proxy.setTarget · proxy owner"
         }
       ],
       "proxy": {
         "admin": "0xe01605f6b6dC593b7d2917F4a0940db2A625b09e",
-        "implementation": "0x21381EE923a4555b1244bDD63ADCAb15c668Ae10",
+        "implementation": "0xD080f2c053a843c88bd5AAF13aF8AfB0f7f84022",
         "type": "custom"
       },
       "role": "service",
-      "verified": true
+      "verified": false
     },
     "0x13cdc85f7bCD5C1F9CBBFF0e2D11532Eb9ABef74": {
       "name": "WalletManager (service 32)",
@@ -482,11 +252,6 @@
           "via": "WalletManager.setDSService · onlyMaster (MASTER or contract owner)"
         },
         {
-          "holder": "0x008075B22bEc05C7D0fb789e3420b76056D76cab",
-          "power": "set-compliance",
-          "via": "WalletManager.addExchangeWallet, addIssuerWallet, addIssuerWallets +3 more · onlyIssuerOrAbove (ISSUER, MASTER)"
-        },
-        {
           "holder": "0x090F220fa6BAA22bE107971acf8963546C4Da366",
           "power": "set-compliance",
           "via": "WalletManager.addExchangeWallet, addIssuerWallet, addIssuerWallets +3 more · onlyIssuerOrAbove (ISSUER, MASTER)"
@@ -503,21 +268,6 @@
         },
         {
           "holder": "0x5072Ed40EBa6bE38C2370cAD1Cb1df0202924e53",
-          "power": "set-compliance",
-          "via": "WalletManager.addExchangeWallet, addIssuerWallet, addIssuerWallets +3 more · onlyIssuerOrAbove (ISSUER, MASTER)"
-        },
-        {
-          "holder": "0x59a100BCc70649485422670dC697B64BD1c6e6c1",
-          "power": "set-compliance",
-          "via": "WalletManager.addExchangeWallet, addIssuerWallet, addIssuerWallets +3 more · onlyIssuerOrAbove (ISSUER, MASTER)"
-        },
-        {
-          "holder": "0xB14A49978Cb3AD7903208F67a0bC9b9b93AC2fA1",
-          "power": "set-compliance",
-          "via": "WalletManager.addExchangeWallet, addIssuerWallet, addIssuerWallets +3 more · onlyIssuerOrAbove (ISSUER, MASTER)"
-        },
-        {
-          "holder": "0xD75c86c3e3761e2B2A7960aFb670850923899473",
           "power": "set-compliance",
           "via": "WalletManager.addExchangeWallet, addIssuerWallet, addIssuerWallets +3 more · onlyIssuerOrAbove (ISSUER, MASTER)"
         },
@@ -616,11 +366,6 @@
       "name": "TrustService (service 1)",
       "permissions": [
         {
-          "holder": "0x008075B22bEc05C7D0fb789e3420b76056D76cab",
-          "power": "admin",
-          "via": "TrustService.removeRole, setRole, setRoles · onlyMasterOrIssuerOrTransferAgent (MASTER, ISSUER, TRANSFER_AGENT)"
-        },
-        {
           "holder": "0x090F220fa6BAA22bE107971acf8963546C4Da366",
           "power": "admin",
           "via": "TrustService.removeRole, setRole, setRoles · onlyMasterOrIssuerOrTransferAgent (MASTER, ISSUER, TRANSFER_AGENT)"
@@ -641,22 +386,7 @@
           "via": "TrustService.removeRole, setRole, setRoles · onlyMasterOrIssuerOrTransferAgent (MASTER, ISSUER, TRANSFER_AGENT)"
         },
         {
-          "holder": "0x59a100BCc70649485422670dC697B64BD1c6e6c1",
-          "power": "admin",
-          "via": "TrustService.removeRole, setRole, setRoles · onlyMasterOrIssuerOrTransferAgent (MASTER, ISSUER, TRANSFER_AGENT)"
-        },
-        {
           "holder": "0xA9994621F1c3EE59846Df756488229E8efDCB8bf",
-          "power": "admin",
-          "via": "TrustService.removeRole, setRole, setRoles · onlyMasterOrIssuerOrTransferAgent (MASTER, ISSUER, TRANSFER_AGENT)"
-        },
-        {
-          "holder": "0xB14A49978Cb3AD7903208F67a0bC9b9b93AC2fA1",
-          "power": "admin",
-          "via": "TrustService.removeRole, setRole, setRoles · onlyMasterOrIssuerOrTransferAgent (MASTER, ISSUER, TRANSFER_AGENT)"
-        },
-        {
-          "holder": "0xD75c86c3e3761e2B2A7960aFb670850923899473",
           "power": "admin",
           "via": "TrustService.removeRole, setRole, setRoles · onlyMasterOrIssuerOrTransferAgent (MASTER, ISSUER, TRANSFER_AGENT)"
         },
@@ -691,16 +421,6 @@
           "via": "TrustService.removeRole, setRole, setRoles · onlyMasterOrIssuerOrTransferAgent (MASTER, ISSUER, TRANSFER_AGENT)"
         },
         {
-          "holder": "0x008075B22bEc05C7D0fb789e3420b76056D76cab",
-          "power": "unclassified",
-          "via": "TrustService.addEntity, addResource, changeEntityOwner +1 more · onlyMasterOrIssuer (MASTER, ISSUER)"
-        },
-        {
-          "holder": "0x008075B22bEc05C7D0fb789e3420b76056D76cab",
-          "power": "unclassified",
-          "via": "TrustService.addOperator, removeOperator · onlyEntityOwnerOrAbove(_name) (MASTER, ISSUER)"
-        },
-        {
           "holder": "0x090F220fa6BAA22bE107971acf8963546C4Da366",
           "power": "unclassified",
           "via": "TrustService.addEntity, addResource, changeEntityOwner +1 more · onlyMasterOrIssuer (MASTER, ISSUER)"
@@ -737,36 +457,6 @@
         },
         {
           "holder": "0x5072Ed40EBa6bE38C2370cAD1Cb1df0202924e53",
-          "power": "unclassified",
-          "via": "TrustService.addOperator, removeOperator · onlyEntityOwnerOrAbove(_name) (MASTER, ISSUER)"
-        },
-        {
-          "holder": "0x59a100BCc70649485422670dC697B64BD1c6e6c1",
-          "power": "unclassified",
-          "via": "TrustService.addEntity, addResource, changeEntityOwner +1 more · onlyMasterOrIssuer (MASTER, ISSUER)"
-        },
-        {
-          "holder": "0x59a100BCc70649485422670dC697B64BD1c6e6c1",
-          "power": "unclassified",
-          "via": "TrustService.addOperator, removeOperator · onlyEntityOwnerOrAbove(_name) (MASTER, ISSUER)"
-        },
-        {
-          "holder": "0xB14A49978Cb3AD7903208F67a0bC9b9b93AC2fA1",
-          "power": "unclassified",
-          "via": "TrustService.addEntity, addResource, changeEntityOwner +1 more · onlyMasterOrIssuer (MASTER, ISSUER)"
-        },
-        {
-          "holder": "0xB14A49978Cb3AD7903208F67a0bC9b9b93AC2fA1",
-          "power": "unclassified",
-          "via": "TrustService.addOperator, removeOperator · onlyEntityOwnerOrAbove(_name) (MASTER, ISSUER)"
-        },
-        {
-          "holder": "0xD75c86c3e3761e2B2A7960aFb670850923899473",
-          "power": "unclassified",
-          "via": "TrustService.addEntity, addResource, changeEntityOwner +1 more · onlyMasterOrIssuer (MASTER, ISSUER)"
-        },
-        {
-          "holder": "0xD75c86c3e3761e2B2A7960aFb670850923899473",
           "power": "unclassified",
           "via": "TrustService.addOperator, removeOperator · onlyEntityOwnerOrAbove(_name) (MASTER, ISSUER)"
         },
@@ -814,173 +504,6 @@
       "role": "service",
       "verified": true
     },
-    "0x59a100BCc70649485422670dC697B64BD1c6e6c1": {
-      "name": "OmnibusTBEController (service 2048)",
-      "permissions": [
-        {
-          "holder": "0xe01605f6b6dC593b7d2917F4a0940db2A625b09e",
-          "power": "admin",
-          "via": "OmnibusTBEController.renounceOwnership, transferOwnership · onlyOwner (contract owner)"
-        },
-        {
-          "holder": "0xe01605f6b6dC593b7d2917F4a0940db2A625b09e",
-          "power": "admin",
-          "via": "OmnibusTBEController.setDSService · onlyMaster (MASTER or contract owner)"
-        },
-        {
-          "holder": "0xe01605f6b6dC593b7d2917F4a0940db2A625b09e",
-          "power": "admin",
-          "via": "Proxy.setOwner · proxy owner"
-        },
-        {
-          "holder": "0xA9994621F1c3EE59846Df756488229E8efDCB8bf",
-          "power": "burn-from",
-          "via": "OmnibusTBEController.bulkBurn · onlyTransferAgentOrAbove (TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0xe01605f6b6dC593b7d2917F4a0940db2A625b09e",
-          "power": "burn-from",
-          "via": "OmnibusTBEController.bulkBurn · onlyTransferAgentOrAbove (TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0xf33675685C8Ee774c7f5655C93AfEdC7B9818EcD",
-          "power": "burn-from",
-          "via": "OmnibusTBEController.bulkBurn · onlyTransferAgentOrAbove (TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0x008075B22bEc05C7D0fb789e3420b76056D76cab",
-          "power": "mint",
-          "via": "OmnibusTBEController.bulkIssuance · onlyIssuerOrAbove (ISSUER, MASTER)"
-        },
-        {
-          "holder": "0x090F220fa6BAA22bE107971acf8963546C4Da366",
-          "power": "mint",
-          "via": "OmnibusTBEController.bulkIssuance · onlyIssuerOrAbove (ISSUER, MASTER)"
-        },
-        {
-          "holder": "0x103b907c2278CC0a51Ac5e700b84Da9bFd65B1D1",
-          "power": "mint",
-          "via": "OmnibusTBEController.bulkIssuance · onlyIssuerOrAbove (ISSUER, MASTER)"
-        },
-        {
-          "holder": "0x1E5d83Ff1a6d32C53F25937664c53E9B57E37021",
-          "power": "mint",
-          "via": "OmnibusTBEController.bulkIssuance · onlyIssuerOrAbove (ISSUER, MASTER)"
-        },
-        {
-          "holder": "0x5072Ed40EBa6bE38C2370cAD1Cb1df0202924e53",
-          "power": "mint",
-          "via": "OmnibusTBEController.bulkIssuance · onlyIssuerOrAbove (ISSUER, MASTER)"
-        },
-        {
-          "holder": "0x59a100BCc70649485422670dC697B64BD1c6e6c1",
-          "power": "mint",
-          "via": "OmnibusTBEController.bulkIssuance · onlyIssuerOrAbove (ISSUER, MASTER)"
-        },
-        {
-          "holder": "0xB14A49978Cb3AD7903208F67a0bC9b9b93AC2fA1",
-          "power": "mint",
-          "via": "OmnibusTBEController.bulkIssuance · onlyIssuerOrAbove (ISSUER, MASTER)"
-        },
-        {
-          "holder": "0xD75c86c3e3761e2B2A7960aFb670850923899473",
-          "power": "mint",
-          "via": "OmnibusTBEController.bulkIssuance · onlyIssuerOrAbove (ISSUER, MASTER)"
-        },
-        {
-          "holder": "0xe01605f6b6dC593b7d2917F4a0940db2A625b09e",
-          "power": "mint",
-          "via": "OmnibusTBEController.bulkIssuance · onlyIssuerOrAbove (ISSUER, MASTER)"
-        },
-        {
-          "holder": "0xE9d419D61935bB511DD6b59c495CA16d5E084E76",
-          "power": "mint",
-          "via": "OmnibusTBEController.bulkIssuance · onlyIssuerOrAbove (ISSUER, MASTER)"
-        },
-        {
-          "holder": "0xFC4392dA2C4A3090431Fb87F4F7De63BC6885644",
-          "power": "mint",
-          "via": "OmnibusTBEController.bulkIssuance · onlyIssuerOrAbove (ISSUER, MASTER)"
-        },
-        {
-          "holder": "0x008075B22bEc05C7D0fb789e3420b76056D76cab",
-          "power": "unclassified",
-          "via": "OmnibusTBEController.adjustCounters, bulkTransfer, internalTBETransfer · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0x090F220fa6BAA22bE107971acf8963546C4Da366",
-          "power": "unclassified",
-          "via": "OmnibusTBEController.adjustCounters, bulkTransfer, internalTBETransfer · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0x103b907c2278CC0a51Ac5e700b84Da9bFd65B1D1",
-          "power": "unclassified",
-          "via": "OmnibusTBEController.adjustCounters, bulkTransfer, internalTBETransfer · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0x1E5d83Ff1a6d32C53F25937664c53E9B57E37021",
-          "power": "unclassified",
-          "via": "OmnibusTBEController.adjustCounters, bulkTransfer, internalTBETransfer · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0x5072Ed40EBa6bE38C2370cAD1Cb1df0202924e53",
-          "power": "unclassified",
-          "via": "OmnibusTBEController.adjustCounters, bulkTransfer, internalTBETransfer · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0x59a100BCc70649485422670dC697B64BD1c6e6c1",
-          "power": "unclassified",
-          "via": "OmnibusTBEController.adjustCounters, bulkTransfer, internalTBETransfer · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0xA9994621F1c3EE59846Df756488229E8efDCB8bf",
-          "power": "unclassified",
-          "via": "OmnibusTBEController.adjustCounters, bulkTransfer, internalTBETransfer · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0xB14A49978Cb3AD7903208F67a0bC9b9b93AC2fA1",
-          "power": "unclassified",
-          "via": "OmnibusTBEController.adjustCounters, bulkTransfer, internalTBETransfer · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0xD75c86c3e3761e2B2A7960aFb670850923899473",
-          "power": "unclassified",
-          "via": "OmnibusTBEController.adjustCounters, bulkTransfer, internalTBETransfer · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0xe01605f6b6dC593b7d2917F4a0940db2A625b09e",
-          "power": "unclassified",
-          "via": "OmnibusTBEController.adjustCounters, bulkTransfer, internalTBETransfer · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0xE9d419D61935bB511DD6b59c495CA16d5E084E76",
-          "power": "unclassified",
-          "via": "OmnibusTBEController.adjustCounters, bulkTransfer, internalTBETransfer · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0xf33675685C8Ee774c7f5655C93AfEdC7B9818EcD",
-          "power": "unclassified",
-          "via": "OmnibusTBEController.adjustCounters, bulkTransfer, internalTBETransfer · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0xFC4392dA2C4A3090431Fb87F4F7De63BC6885644",
-          "power": "unclassified",
-          "via": "OmnibusTBEController.adjustCounters, bulkTransfer, internalTBETransfer · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0xe01605f6b6dC593b7d2917F4a0940db2A625b09e",
-          "power": "upgrade",
-          "via": "Proxy.setTarget · proxy owner"
-        }
-      ],
-      "proxy": {
-        "admin": "0xe01605f6b6dC593b7d2917F4a0940db2A625b09e",
-        "implementation": "0xdeB5591F88AbE71D23A9Fd4Ba900EE080e637362",
-        "type": "custom"
-      },
-      "role": "service",
-      "verified": true
-    },
     "0x7712c34205737192402172409a8F7ccef8aA2AEc": {
       "name": "DSToken",
       "permissions": [
@@ -1000,11 +523,6 @@
           "via": "Proxy.setOwner · proxy owner"
         },
         {
-          "holder": "0x008075B22bEc05C7D0fb789e3420b76056D76cab",
-          "power": "burn-from",
-          "via": "DSToken.burn · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
           "holder": "0x090F220fa6BAA22bE107971acf8963546C4Da366",
           "power": "burn-from",
           "via": "DSToken.burn · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
@@ -1025,11 +543,6 @@
           "via": "DSToken.burn · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
         },
         {
-          "holder": "0x59a100BCc70649485422670dC697B64BD1c6e6c1",
-          "power": "burn-from",
-          "via": "DSToken.burn · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
           "holder": "0xA9994621F1c3EE59846Df756488229E8efDCB8bf",
           "power": "burn-from",
           "via": "DSToken.burn · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
@@ -1038,16 +551,6 @@
           "holder": "0xA9994621F1c3EE59846Df756488229E8efDCB8bf",
           "power": "burn-from",
           "via": "DSToken.omnibusBurn · onlyTransferAgentOrAbove (TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0xB14A49978Cb3AD7903208F67a0bC9b9b93AC2fA1",
-          "power": "burn-from",
-          "via": "DSToken.burn · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0xD75c86c3e3761e2B2A7960aFb670850923899473",
-          "power": "burn-from",
-          "via": "DSToken.burn · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
         },
         {
           "holder": "0xe01605f6b6dC593b7d2917F4a0940db2A625b09e",
@@ -1095,59 +598,39 @@
           "via": "DSToken.omnibusSeize, seize · onlyTransferAgentOrAbove (TRANSFER_AGENT, MASTER)"
         },
         {
-          "holder": "0x008075B22bEc05C7D0fb789e3420b76056D76cab",
-          "power": "mint",
-          "via": "DSToken.issueTokensCustom, issueTokensWithMultipleLocks, issueTokensWithNoCompliance · onlyIssuerOrAbove (ISSUER, MASTER)"
-        },
-        {
           "holder": "0x090F220fa6BAA22bE107971acf8963546C4Da366",
           "power": "mint",
-          "via": "DSToken.issueTokensCustom, issueTokensWithMultipleLocks, issueTokensWithNoCompliance · onlyIssuerOrAbove (ISSUER, MASTER)"
+          "via": "DSToken.issueTokensWithMultipleLocks, issueTokensWithNoCompliance · onlyIssuerOrAbove (ISSUER, MASTER)"
         },
         {
           "holder": "0x103b907c2278CC0a51Ac5e700b84Da9bFd65B1D1",
           "power": "mint",
-          "via": "DSToken.issueTokensCustom, issueTokensWithMultipleLocks, issueTokensWithNoCompliance · onlyIssuerOrAbove (ISSUER, MASTER)"
+          "via": "DSToken.issueTokensWithMultipleLocks, issueTokensWithNoCompliance · onlyIssuerOrAbove (ISSUER, MASTER)"
         },
         {
           "holder": "0x1E5d83Ff1a6d32C53F25937664c53E9B57E37021",
           "power": "mint",
-          "via": "DSToken.issueTokensCustom, issueTokensWithMultipleLocks, issueTokensWithNoCompliance · onlyIssuerOrAbove (ISSUER, MASTER)"
+          "via": "DSToken.issueTokensWithMultipleLocks, issueTokensWithNoCompliance · onlyIssuerOrAbove (ISSUER, MASTER)"
         },
         {
           "holder": "0x5072Ed40EBa6bE38C2370cAD1Cb1df0202924e53",
           "power": "mint",
-          "via": "DSToken.issueTokensCustom, issueTokensWithMultipleLocks, issueTokensWithNoCompliance · onlyIssuerOrAbove (ISSUER, MASTER)"
-        },
-        {
-          "holder": "0x59a100BCc70649485422670dC697B64BD1c6e6c1",
-          "power": "mint",
-          "via": "DSToken.issueTokensCustom, issueTokensWithMultipleLocks, issueTokensWithNoCompliance · onlyIssuerOrAbove (ISSUER, MASTER)"
-        },
-        {
-          "holder": "0xB14A49978Cb3AD7903208F67a0bC9b9b93AC2fA1",
-          "power": "mint",
-          "via": "DSToken.issueTokensCustom, issueTokensWithMultipleLocks, issueTokensWithNoCompliance · onlyIssuerOrAbove (ISSUER, MASTER)"
-        },
-        {
-          "holder": "0xD75c86c3e3761e2B2A7960aFb670850923899473",
-          "power": "mint",
-          "via": "DSToken.issueTokensCustom, issueTokensWithMultipleLocks, issueTokensWithNoCompliance · onlyIssuerOrAbove (ISSUER, MASTER)"
+          "via": "DSToken.issueTokensWithMultipleLocks, issueTokensWithNoCompliance · onlyIssuerOrAbove (ISSUER, MASTER)"
         },
         {
           "holder": "0xe01605f6b6dC593b7d2917F4a0940db2A625b09e",
           "power": "mint",
-          "via": "DSToken.issueTokensCustom, issueTokensWithMultipleLocks, issueTokensWithNoCompliance · onlyIssuerOrAbove (ISSUER, MASTER)"
+          "via": "DSToken.issueTokensWithMultipleLocks, issueTokensWithNoCompliance · onlyIssuerOrAbove (ISSUER, MASTER)"
         },
         {
           "holder": "0xE9d419D61935bB511DD6b59c495CA16d5E084E76",
           "power": "mint",
-          "via": "DSToken.issueTokensCustom, issueTokensWithMultipleLocks, issueTokensWithNoCompliance · onlyIssuerOrAbove (ISSUER, MASTER)"
+          "via": "DSToken.issueTokensWithMultipleLocks, issueTokensWithNoCompliance · onlyIssuerOrAbove (ISSUER, MASTER)"
         },
         {
           "holder": "0xFC4392dA2C4A3090431Fb87F4F7De63BC6885644",
           "power": "mint",
-          "via": "DSToken.issueTokensCustom, issueTokensWithMultipleLocks, issueTokensWithNoCompliance · onlyIssuerOrAbove (ISSUER, MASTER)"
+          "via": "DSToken.issueTokensWithMultipleLocks, issueTokensWithNoCompliance · onlyIssuerOrAbove (ISSUER, MASTER)"
         },
         {
           "holder": "0xA9994621F1c3EE59846Df756488229E8efDCB8bf",
@@ -1198,47 +681,15 @@
       "role": "token",
       "verified": true
     },
-    "0xD75c86c3e3761e2B2A7960aFb670850923899473": {
+    "0xE73624EE943A721d04eBfb1ac636c5B0AaE538fa": {
       "name": "TransactionRelayer (service 4096)",
-      "permissions": [
-        {
-          "holder": "0xe01605f6b6dC593b7d2917F4a0940db2A625b09e",
-          "power": "admin",
-          "via": "Proxy.setOwner · proxy owner"
-        },
-        {
-          "holder": "0xe01605f6b6dC593b7d2917F4a0940db2A625b09e",
-          "power": "admin",
-          "via": "TransactionRelayer.renounceOwnership, transferOwnership · onlyOwner (contract owner)"
-        },
-        {
-          "holder": "0xe01605f6b6dC593b7d2917F4a0940db2A625b09e",
-          "power": "admin",
-          "via": "TransactionRelayer.setDSService · onlyMaster (MASTER or contract owner)"
-        },
-        {
-          "holder": "0xe01605f6b6dC593b7d2917F4a0940db2A625b09e",
-          "power": "set-compliance",
-          "via": "TransactionRelayer.setInvestorNonce · onlyMaster (MASTER or contract owner)"
-        },
-        {
-          "holder": "0xe01605f6b6dC593b7d2917F4a0940db2A625b09e",
-          "power": "unclassified",
-          "via": "TransactionRelayer.updateDomainSeparator · onlyMaster (MASTER or contract owner)"
-        },
-        {
-          "holder": "0xe01605f6b6dC593b7d2917F4a0940db2A625b09e",
-          "power": "upgrade",
-          "via": "Proxy.setTarget · proxy owner"
-        }
-      ],
+      "permissions": [],
       "proxy": {
-        "admin": "0xe01605f6b6dC593b7d2917F4a0940db2A625b09e",
-        "implementation": "0x62DB0E172Ee1344335A5e05F226DCba239699Ae3",
-        "type": "custom"
+        "implementation": "0xF140a63BaAaa9F727638FD0E0Ba6153402Fd06E8",
+        "type": "eip1967"
       },
       "role": "service",
-      "verified": true
+      "verified": false
     },
     "0xb9BD795BB71012c0F3cd1D9c9A4c686F2d3524A4": {
       "name": "EthereumPriceFeedBuidlFundamentalWithoutRoundsV1",
@@ -1293,11 +744,6 @@
           "via": "TokenReallocator.setDSService · onlyMaster (MASTER or contract owner)"
         },
         {
-          "holder": "0x008075B22bEc05C7D0fb789e3420b76056D76cab",
-          "power": "force-transfer",
-          "via": "TokenReallocator.reallocateTokens · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
           "holder": "0x090F220fa6BAA22bE107971acf8963546C4Da366",
           "power": "force-transfer",
           "via": "TokenReallocator.reallocateTokens · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
@@ -1318,22 +764,7 @@
           "via": "TokenReallocator.reallocateTokens · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
         },
         {
-          "holder": "0x59a100BCc70649485422670dC697B64BD1c6e6c1",
-          "power": "force-transfer",
-          "via": "TokenReallocator.reallocateTokens · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
           "holder": "0xA9994621F1c3EE59846Df756488229E8efDCB8bf",
-          "power": "force-transfer",
-          "via": "TokenReallocator.reallocateTokens · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0xB14A49978Cb3AD7903208F67a0bC9b9b93AC2fA1",
-          "power": "force-transfer",
-          "via": "TokenReallocator.reallocateTokens · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
-        },
-        {
-          "holder": "0xD75c86c3e3761e2B2A7960aFb670850923899473",
           "power": "force-transfer",
           "via": "TokenReallocator.reallocateTokens · onlyIssuerOrTransferAgentOrAbove (ISSUER, TRANSFER_AGENT, MASTER)"
         },
@@ -1373,23 +804,11 @@
     }
   },
   "holders": {
-    "0x008075B22bEc05C7D0fb789e3420b76056D76cab": {
-      "controllers": [
-        "0xF3AAe1168fBF3a5cf1CB4B57C5C8C5e9401627D9",
-        "0xe01605f6b6dC593b7d2917F4a0940db2A625b09e"
-      ],
-      "kind": "contract",
-      "name": "WalletRegistrar (service 1024)"
-    },
     "0x090F220fa6BAA22bE107971acf8963546C4Da366": {
       "controllers": [
-        "0x008075B22bEc05C7D0fb789e3420b76056D76cab",
         "0x103b907c2278CC0a51Ac5e700b84Da9bFd65B1D1",
         "0x1E5d83Ff1a6d32C53F25937664c53E9B57E37021",
         "0x5072Ed40EBa6bE38C2370cAD1Cb1df0202924e53",
-        "0x59a100BCc70649485422670dC697B64BD1c6e6c1",
-        "0xB14A49978Cb3AD7903208F67a0bC9b9b93AC2fA1",
-        "0xD75c86c3e3761e2B2A7960aFb670850923899473",
         "0xE9d419D61935bB511DD6b59c495CA16d5E084E76",
         "0xFC4392dA2C4A3090431Fb87F4F7De63BC6885644",
         "0xe01605f6b6dC593b7d2917F4a0940db2A625b09e"
@@ -1399,7 +818,7 @@
     },
     "0x103b907c2278CC0a51Ac5e700b84Da9bFd65B1D1": {
       "controllers": [
-        "0x9908d94b5Cf1a9e4F3c769AaF64f01a7630FB5f4"
+        "0xe01605f6b6dC593b7d2917F4a0940db2A625b09e"
       ],
       "kind": "contract",
       "name": "BulkOperator"
@@ -1414,57 +833,28 @@
     "0x5072Ed40EBa6bE38C2370cAD1Cb1df0202924e53": {
       "kind": "eoa"
     },
-    "0x59a100BCc70649485422670dC697B64BD1c6e6c1": {
-      "controllers": [
-        "0x008075B22bEc05C7D0fb789e3420b76056D76cab",
-        "0x090F220fa6BAA22bE107971acf8963546C4Da366",
-        "0x103b907c2278CC0a51Ac5e700b84Da9bFd65B1D1",
-        "0x1E5d83Ff1a6d32C53F25937664c53E9B57E37021",
-        "0x5072Ed40EBa6bE38C2370cAD1Cb1df0202924e53",
-        "0xA9994621F1c3EE59846Df756488229E8efDCB8bf",
-        "0xB14A49978Cb3AD7903208F67a0bC9b9b93AC2fA1",
-        "0xD75c86c3e3761e2B2A7960aFb670850923899473",
-        "0xE9d419D61935bB511DD6b59c495CA16d5E084E76",
-        "0xFC4392dA2C4A3090431Fb87F4F7De63BC6885644",
-        "0xe01605f6b6dC593b7d2917F4a0940db2A625b09e",
-        "0xf33675685C8Ee774c7f5655C93AfEdC7B9818EcD"
-      ],
-      "kind": "contract",
-      "name": "OmnibusTBEController (service 2048)"
-    },
     "0x6906F3a09BCc1b7cd3b0C8626724299618dF4472": {
       "kind": "safe",
       "modules": [],
       "owners": [
-        "0xDed99B7F82A3DdaDa95bC102F7D172e74d24A981",
-        "0xeCad2Ed2847E2b5474e95A74e84d9532F7cf66B1",
-        "0x52acD229E2550518400d3aF420B80cfA843A5e6d"
+        "0x2b8f4C75747A2BECe2F5DC397F7D32236111a255",
+        "0xfCB24d67ec1FCcdAD04d0CC96448d9dfbB4A8281",
+        "0x73550f2De33AC440e1BB6Ba0779035210D6f0637",
+        "0x0938e3F9947aB49769FBbD78B9a0fDFF8Ee17137",
+        "0x316A847AA20e24F2629a44eB33ABA8b17eC4Ccb9"
       ],
-      "threshold": 2
+      "threshold": 3
     },
     "0x8223a6271d1e0BDA019Ee55d545d7B86eFF1F573": {
       "kind": "proxy-admin",
       "owner": "0x6906F3a09BCc1b7cd3b0C8626724299618dF4472"
     },
-    "0x9908d94b5Cf1a9e4F3c769AaF64f01a7630FB5f4": {
-      "kind": "contract-unknown"
-    },
     "0xA9994621F1c3EE59846Df756488229E8efDCB8bf": {
       "kind": "eoa"
     },
-    "0xB14A49978Cb3AD7903208F67a0bC9b9b93AC2fA1": {
-      "kind": "eoa"
-    },
-    "0xD75c86c3e3761e2B2A7960aFb670850923899473": {
-      "controllers": [
-        "0xe01605f6b6dC593b7d2917F4a0940db2A625b09e"
-      ],
-      "kind": "contract",
-      "name": "TransactionRelayer (service 4096)"
-    },
     "0xE9d419D61935bB511DD6b59c495CA16d5E084E76": {
       "controllers": [
-        "0xd69FefE5Df62373DCBdE3e1F9625Cf334a2Dae78"
+        "0xe01605f6b6dC593b7d2917F4a0940db2A625b09e"
       ],
       "kind": "contract",
       "name": "SecuritizeBridge"
@@ -1479,23 +869,16 @@
       "kind": "contract",
       "name": "DSTokenClassSwap"
     },
-    "0xd69FefE5Df62373DCBdE3e1F9625Cf334a2Dae78": {
-      "kind": "eoa"
-    },
     "0xe01605f6b6dC593b7d2917F4a0940db2A625b09e": {
       "kind": "eoa"
     },
     "0xf33675685C8Ee774c7f5655C93AfEdC7B9818EcD": {
       "controllers": [
-        "0x008075B22bEc05C7D0fb789e3420b76056D76cab",
         "0x090F220fa6BAA22bE107971acf8963546C4Da366",
         "0x103b907c2278CC0a51Ac5e700b84Da9bFd65B1D1",
         "0x1E5d83Ff1a6d32C53F25937664c53E9B57E37021",
         "0x5072Ed40EBa6bE38C2370cAD1Cb1df0202924e53",
-        "0x59a100BCc70649485422670dC697B64BD1c6e6c1",
         "0xA9994621F1c3EE59846Df756488229E8efDCB8bf",
-        "0xB14A49978Cb3AD7903208F67a0bC9b9b93AC2fA1",
-        "0xD75c86c3e3761e2B2A7960aFb670850923899473",
         "0xE9d419D61935bB511DD6b59c495CA16d5E084E76",
         "0xFC4392dA2C4A3090431Fb87F4F7De63BC6885644",
         "0xe01605f6b6dC593b7d2917F4a0940db2A625b09e"
@@ -1504,5 +887,5 @@
       "name": "TokenReallocator (service 8192)"
     }
   },
-  "timestamp": "2026-10-11T10:12:35Z"
+  "timestamp": "2027-01-02T10:32:23Z"
 }
