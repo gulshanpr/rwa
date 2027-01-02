@@ -1,6 +1,6 @@
 {
   "asset": "ousg",
-  "block": 26183453,
+  "block": 26763986,
   "chain": "ethereum",
   "contracts": {
     "0x0502c5ae08E7CD64fe1AEDA7D6e229413eCC6abe": {
@@ -313,7 +313,7 @@
         "0x81961c315e38bAdC02C014A13Dd1d4b3dab81d15",
         "0xfF1621Ee754512B34a6Bd62A941Cc4d5E4d0b85B",
         "0xdb8441d6ADB9F69AF1c339A685e1e26c3c3816dB",
-        "0x58417F57F29c6b03114129e0EB59A174B1f41504"
+        "0x9Bf25BC599595cb4d0f5d556efC1F4395280a210"
       ],
       "threshold": 3
     },
@@ -352,7 +352,7 @@
       "modules": [],
       "owners": [
         "0xe2Cbb2fD440133946cd5171F675e1075570C5cAE",
-        "0x58417F57F29c6b03114129e0EB59A174B1f41504",
+        "0x9Bf25BC599595cb4d0f5d556efC1F4395280a210",
         "0x81961c315e38bAdC02C014A13Dd1d4b3dab81d15",
         "0xdb8441d6ADB9F69AF1c339A685e1e26c3c3816dB",
         "0xD16E51667CD56b5d03B2ACDD8567088FC5cDD579",
@@ -361,5 +361,5 @@
       "threshold": 2
     }
   },
-  "timestamp": "2026-10-13T12:04:47Z"
+  "timestamp": "2027-01-02T10:34:35Z"
 }
