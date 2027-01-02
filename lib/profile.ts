@@ -4,13 +4,13 @@ import type { DiscoverySnapshot } from "./data";
 import { loadMeasured } from "./data";
 import { rateAsset, type FrameworkRating, type Tone } from "./framework";
 import { analyzePowers, holderLabel, isSingleKey, lookupHolder, type PowerRow } from "./framework/permissions";
-import { getAlerts, getLive } from "./live-store";
 import { oracleAge, type OracleAge } from "./oracle";
 import type { Asset } from "./schema/asset";
 import type { Power } from "./schema/discovered";
 import type { Entity } from "./schema/entity";
 import type { Alert, Live } from "./schema/live";
 import type { Measured } from "./schema/measured";
+import { getSiteAlerts, getSiteLive } from "./site-live";
 
 export { ASSET_CLASSES } from "./labels";
 
@@ -121,11 +121,11 @@ function buildProfile(asset: Asset, catalog: Catalog, live: Live | undefined, al
   };
 }
 
-// Deduplicated per request; live data and alerts may come from Postgres.
+// Deduplicated per request; live data and alerts come from Postgres through a shared cache.
 export const getProfiles = cache(async (): Promise<AssetProfile[]> => {
   const catalog = await getSiteCatalog();
   const { assets } = catalog;
-  const [lives, alerts] = await Promise.all([Promise.all(assets.map(getLive)), getAlerts()]);
+  const [lives, alerts] = await Promise.all([Promise.all(assets.map(getSiteLive)), getSiteAlerts()]);
   return assets
     .map((asset, i) => buildProfile(asset, catalog, lives[i], alerts))
     .sort((a, b) => (b.stats.aumUsd ?? 0) - (a.stats.aumUsd ?? 0));

@@ -426,7 +426,7 @@ Every alert also triggers a re-run of discovery for that asset, so the risk page
 
 ### 9.1 Rendering
 - Asset, class, and methodology pages: **static generation with ISR** (`revalidate: 3600`); curated + discovered data is bundled at build time from Git.
-- Live widgets (oracle age, DeFi exposure, alerts): server components that read Postgres with `revalidate: 300`.
+- Live widgets (oracle age, DeFi exposure, alerts): server components with `revalidate: 300`. They read Postgres through one cache shared by all pages (`lib/site-live.ts`), at most an hour old.
 - Screener: server-rendered initial table + client-side TanStack filtering. 20–100 rows, so no pagination needed.
 
 ### 9.2 Public JSON/CSV (v1 read-only)

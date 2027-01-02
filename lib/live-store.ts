@@ -1,33 +1,48 @@
 import { and, desc, eq, gte, lte } from "drizzle-orm";
-import { cache } from "react";
 import { getDb, hasDatabase, schema } from "@/db/client";
-import { getSiteCatalog } from "./catalog";
 import type { Asset, Chain } from "./schema/asset";
 import { AlertSchema, LiveSchema, type Alert, type DefiMarket, type Live } from "./schema/live";
 
-// Live data and alerts exist only in Postgres (the worker writes them). Unlike the catalog, which a production
-// build reads from Git (readsFromDatabase), they are read from Postgres during a build too. Without a database,
-// or when a read fails, pages render without them.
-const building = () => process.env.NEXT_PHASE === "phase-production-build";
+// Live data and alerts exist only in Postgres (the worker writes them). These read it directly, for scripts;
+// pages go through the shared cache in site-live.ts. Select only the columns used: Neon bills every byte sent.
 
 const DAY = 86_400_000;
 
-async function liveFromDb(asset: Asset): Promise<Live | undefined> {
+/** The parts of an asset its live data depends on. Small, because it is part of the cache key. */
+export interface LiveTarget {
+  slug: string;
+  chains: Chain[];
+  hasOracle: boolean;
+}
+
+export const liveTarget = (asset: Asset): LiveTarget => ({
+  slug: asset.slug,
+  chains: asset.deployments.map((d) => d.chain),
+  hasOracle: asset.pricing.reference.type === "oracle" && Boolean(asset.pricing.reference.address),
+});
+
+/** Throws when the database cannot be read. */
+export async function readLive(asset: LiveTarget): Promise<Live | undefined> {
   const db = getDb();
   const s = schema;
 
   const supply = (
     await Promise.all(
-      asset.deployments.map(async (d) => {
+      asset.chains.map(async (chain) => {
         const [row] = await db
-          .select()
+          .select({
+            totalSupply: s.assetsSnapshot.totalSupply,
+            priceUsd: s.assetsSnapshot.priceUsd,
+            source: s.assetsSnapshot.source,
+            ts: s.assetsSnapshot.ts,
+          })
           .from(s.assetsSnapshot)
-          .where(and(eq(s.assetsSnapshot.assetSlug, asset.slug), eq(s.assetsSnapshot.chain, d.chain)))
+          .where(and(eq(s.assetsSnapshot.assetSlug, asset.slug), eq(s.assetsSnapshot.chain, chain)))
           .orderBy(desc(s.assetsSnapshot.ts))
           .limit(1);
         return row?.totalSupply != null
           ? {
-              chain: d.chain,
+              chain,
               totalSupply: row.totalSupply,
               priceUsd: row.priceUsd ?? 0,
               source: row.source,
@@ -41,10 +56,20 @@ async function liveFromDb(asset: Asset): Promise<Live | undefined> {
 
   const aumWhere = (extra?: ReturnType<typeof lte>) =>
     and(eq(s.assetsSnapshot.assetSlug, asset.slug), eq(s.assetsSnapshot.chain, "all"), extra);
-  const [aum] = await db.select().from(s.assetsSnapshot).where(aumWhere()).orderBy(desc(s.assetsSnapshot.ts)).limit(1);
+  const [aum] = await db
+    .select({
+      ts: s.assetsSnapshot.ts,
+      aumUsd: s.assetsSnapshot.aumUsd,
+      source: s.assetsSnapshot.source,
+      sourceUrl: s.assetsSnapshot.sourceUrl,
+    })
+    .from(s.assetsSnapshot)
+    .where(aumWhere())
+    .orderBy(desc(s.assetsSnapshot.ts))
+    .limit(1);
   const [aum30] = aum
     ? await db
-        .select()
+        .select({ aumUsd: s.assetsSnapshot.aumUsd })
         .from(s.assetsSnapshot)
         .where(aumWhere(lte(s.assetsSnapshot.ts, new Date(aum.ts.getTime() - 30 * DAY))))
         .orderBy(desc(s.assetsSnapshot.ts))
@@ -52,26 +77,43 @@ async function liveFromDb(asset: Asset): Promise<Live | undefined> {
     : [];
   const onchainAum = supply.reduce((sum, r) => sum + r.totalSupply * r.priceUsd, 0);
 
-  const ref = asset.pricing.reference;
-  const [reading] =
-    ref.type === "oracle" && ref.address
-      ? await db
-          .select()
-          .from(s.oracleReading)
-          .where(eq(s.oracleReading.assetSlug, asset.slug))
-          .orderBy(desc(s.oracleReading.ts))
-          .limit(1)
-      : [];
+  const [reading] = asset.hasOracle
+    ? await db
+        .select({
+          chain: s.oracleReading.chain,
+          feed: s.oracleReading.feed,
+          ts: s.oracleReading.ts,
+          value: s.oracleReading.value,
+          updatedAtOnchain: s.oracleReading.updatedAtOnchain,
+        })
+        .from(s.oracleReading)
+        .where(eq(s.oracleReading.assetSlug, asset.slug))
+        .orderBy(desc(s.oracleReading.ts))
+        .limit(1)
+    : [];
 
   const markets: DefiMarket[] = [];
   for (const protocol of ["morpho", "aave"] as const) {
     const [run] = await db
-      .select()
+      .select({ value: s.cursor.value })
       .from(s.cursor)
       .where(eq(s.cursor.name, `defi:${protocol}:${asset.slug}`));
     if (!run) continue;
     const rows = await db
-      .select()
+      .select({
+        marketId: s.defiMarket.marketId,
+        name: s.defiMarket.name,
+        chain: s.defiMarket.chain,
+        loanAsset: s.defiMarket.loanAsset,
+        lltv: s.defiMarket.lltv,
+        oracleAddress: s.defiMarket.oracleAddress,
+        oracleType: s.defiMarket.oracleType,
+        oracleDescription: s.defiMarket.oracleDescription,
+        collateralUsd: s.defiMarket.collateralUsd,
+        borrowUsd: s.defiMarket.borrowUsd,
+        supplyUsd: s.defiMarket.supplyUsd,
+        url: s.defiMarket.url,
+      })
       .from(s.defiMarket)
       .where(
         and(
@@ -131,57 +173,52 @@ async function liveFromDb(asset: Asset): Promise<Live | undefined> {
   });
 }
 
-// One read per asset per build instead of one per prerendered page.
-const liveDuringBuild = new Map<string, Promise<Live | undefined>>();
-export function getLive(asset: Asset): Promise<Live | undefined> {
-  if (!hasDatabase()) return Promise.resolve(undefined);
-  if (!building()) return liveOrNone(asset);
-  if (!liveDuringBuild.has(asset.slug)) liveDuringBuild.set(asset.slug, liveOrNone(asset));
-  return liveDuringBuild.get(asset.slug)!;
-}
-
-async function liveOrNone(asset: Asset): Promise<Live | undefined> {
+/** Live data read straight from Postgres; undefined without a database or when the read fails. For scripts. */
+export async function getLive(asset: Asset): Promise<Live | undefined> {
+  if (!hasDatabase()) return undefined;
   try {
-    return await liveFromDb(asset);
+    return await readLive(liveTarget(asset));
   } catch (e) {
     console.error(`live data for ${asset.slug}:`, e);
     return undefined;
   }
 }
 
-// The known-slug filter keeps alerts for assets another branch imported off the site.
-let alertsDuringBuild: Promise<Alert[]> | undefined;
-// Deduplicated per request: the alerts page reads them directly and again through getProfiles.
-export const getAlerts = cache((): Promise<Alert[]> => {
-  if (!hasDatabase()) return Promise.resolve([]);
-  if (building()) return (alertsDuringBuild ??= alertsFromDb());
-  return alertsFromDb();
-});
-
-async function alertsFromDb(): Promise<Alert[]> {
-  try {
-    const known = new Set((await getSiteCatalog()).assets.map((a) => a.slug));
-    const rows = await getDb().select().from(schema.alert).orderBy(desc(schema.alert.publishedAt)).limit(500);
-    return rows
-      .filter((r) => known.has(r.assetSlug))
-      .map((r) =>
-        AlertSchema.parse({
-          id: r.id,
-          asset: r.assetSlug,
-          severity: r.severity,
-          kind: r.kind,
-          title: r.title,
-          consequence: r.bodyMd,
-          chain: r.chain ?? undefined,
-          contract: r.contract ?? undefined,
-          txHash: r.txHash ?? undefined,
-          block: r.block ?? undefined,
-          url: r.url ?? undefined,
-          publishedAt: r.publishedAt.toISOString(),
-        }),
-      );
-  } catch (e) {
-    console.error("alerts:", e);
-    return [];
-  }
+/** The 500 newest alerts. Throws when the database cannot be read. */
+export async function readAlerts(): Promise<Alert[]> {
+  const a = schema.alert;
+  const rows = await getDb()
+    .select({
+      id: a.id,
+      assetSlug: a.assetSlug,
+      severity: a.severity,
+      kind: a.kind,
+      title: a.title,
+      bodyMd: a.bodyMd,
+      chain: a.chain,
+      contract: a.contract,
+      txHash: a.txHash,
+      block: a.block,
+      url: a.url,
+      publishedAt: a.publishedAt,
+    })
+    .from(a)
+    .orderBy(desc(a.publishedAt))
+    .limit(500);
+  return rows.map((r) =>
+    AlertSchema.parse({
+      id: r.id,
+      asset: r.assetSlug,
+      severity: r.severity,
+      kind: r.kind,
+      title: r.title,
+      consequence: r.bodyMd,
+      chain: r.chain ?? undefined,
+      contract: r.contract ?? undefined,
+      txHash: r.txHash ?? undefined,
+      block: r.block ?? undefined,
+      url: r.url ?? undefined,
+      publishedAt: r.publishedAt.toISOString(),
+    }),
+  );
 }

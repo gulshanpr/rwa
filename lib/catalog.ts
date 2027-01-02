@@ -6,8 +6,8 @@ import { AssetSchema, type Asset } from "./schema/asset";
 import { DiscoveredSchema } from "./schema/discovered";
 import { EntitySchema, type Entity } from "./schema/entity";
 
-// Assets, entities and discovery snapshots, from Postgres when DATABASE_URL is set and the catalog
-// tables have been imported (`bun rwa import`), otherwise from the Git copy in data/ and discovered/.
+// Assets, entities and discovery snapshots, from the Git copy in data/ and discovered/, or from Postgres
+// when asked for (readsFromDatabase) and the catalog tables have been imported (`bun rwa import`).
 
 export interface Catalog {
   source: "db" | "files";
@@ -225,14 +225,12 @@ export function catalogFromFiles(): Catalog {
   };
 }
 
-export async function getCatalog(opts: { includeDrafts?: boolean } = {}): Promise<Catalog> {
-  if (!readsFromDatabase()) return catalogFromFiles();
+export async function getCatalog(opts: { includeDrafts?: boolean; prefer?: "files" | "db" } = {}): Promise<Catalog> {
+  if (!readsFromDatabase(opts.prefer)) return catalogFromFiles();
   try {
     const fromDb = await catalogFromDb(opts);
     if (fromDb) return fromDb;
-    console.warn(
-      "catalog: DATABASE_URL is set but the catalog tables are empty; reading data/ files. Run `bun rwa import`.",
-    );
+    console.warn("catalog: the catalog tables in Postgres are empty; reading data/ files. Run `bun rwa import`.");
   } catch (e) {
     console.error(`catalog: falling back to data/ files: ${e instanceof Error ? e.message : e}`);
   }
