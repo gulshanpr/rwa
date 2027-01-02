@@ -19,7 +19,6 @@ const USAGE = `Usage:
 
 const MIN = 60;
 const JOBS: Record<string, { every: number; run: () => Promise<void> }> = {
-  watcher: { every: 1 * MIN, run: watcherJob },
   oracles: { every: 15 * MIN, run: oraclesJob },
   supply: { every: 60 * MIN, run: supplyJob },
   morpho: { every: 60 * MIN, run: morphoJob },
@@ -27,6 +26,8 @@ const JOBS: Record<string, { every: number; run: () => Promise<void> }> = {
   aum: { every: 6 * 60 * MIN, run: aumJob },
   edgar: { every: 24 * 60 * MIN, run: edgarJob },
   gleif: { every: 7 * 24 * 60 * MIN, run: gleifJob },
+  // Last: with --once the jobs run in this order, and after a gap the watcher can use up the whole run.
+  watcher: { every: 1 * MIN, run: watcherJob },
 };
 
 // Small slack so a 15-minute cron doesn't skip a 15-minute job because it fired a few seconds early.
