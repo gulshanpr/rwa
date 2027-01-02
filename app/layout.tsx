@@ -11,17 +11,19 @@ import { SITE } from "@/lib/site";
 import "./globals.css";
 
 // Drawn to keep similar letters and digits apart (0 O, 1 l I), which matters for addresses and numbers.
-// Next has no metrics for it, so globals.css has a fallback of the same size.
+// Next has no metrics for it and warns on every compile unless given a fallback; globals.css has one of the same size.
 const sans = Atkinson_Hyperlegible_Next({
   subsets: ["latin", "latin-ext"],
   variable: "--font-atkinson",
   display: "swap",
+  fallback: ["Atkinson Fallback"],
 });
 
 const mono = Atkinson_Hyperlegible_Mono({
   subsets: ["latin"],
   variable: "--font-atkinson-mono",
   display: "swap",
+  fallback: ["ui-monospace"],
 });
 
 export const metadata: Metadata = {

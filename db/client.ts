@@ -31,7 +31,14 @@ export function getDb(): Db {
     const local = /localhost|127\.0\.0\.1/.test(url);
     // Neon's pooler (PgBouncer, transaction mode) does not support prepared statements.
     const pooled = /-pooler\./.test(url);
-    const sql = postgres(url, { max: local ? 1 : 5, prepare: !local && !pooled, onnotice: () => {} });
+    const sql = postgres(url, {
+      max: local ? 1 : 5,
+      prepare: !local && !pooled,
+      onnotice: () => {},
+      // By default each failed connection makes the next wait longer, up to 20s. With the database unreachable,
+      // every page in `next dev` then takes about a minute to fall back.
+      ...(process.env.NODE_ENV === "development" && { backoff: () => 0.1 }),
+    });
     instance = { db: drizzle(sql, { schema }), sql };
   }
   return instance.db;
